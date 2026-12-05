@@ -75,7 +75,9 @@
     const vat = vatEnabled ? taxable * (Number($('#vatRate').value)||0) / 100 : 0;
     const oldDebtEnabled = $('#oldDebtEnabled')?.checked === true;
     const oldDebt = oldDebtEnabled ? Math.max(0, Number($('#oldDebtAmount')?.value)||0) : 0;
-    const grand = taxable + vat + oldDebt;
+    const shippingEnabled = $('#shippingEnabled')?.checked === true;
+    const shipping = shippingEnabled ? Math.max(0, Number($('#shippingFee')?.value)||0) : 0;
+    const grand = taxable + vat + shipping + oldDebt;
     $('#aluminumSubtotal').textContent = money(aluminumTotal);
     $('#accessorySubtotal').textContent = money(accessoryTotal);
     $('#discountAlAmount').textContent = money(alDiscount);
@@ -85,13 +87,16 @@
     if ($('#oldDebtInputLine')) $('#oldDebtInputLine').classList.toggle('hidden', !oldDebtEnabled);
     if ($('#oldDebtSummaryLine')) $('#oldDebtSummaryLine').classList.toggle('hidden', !(oldDebtEnabled && oldDebt > 0));
     if ($('#oldDebtSummaryAmount')) $('#oldDebtSummaryAmount').textContent = money(oldDebt);
+    if ($('#shippingInputLine')) $('#shippingInputLine').classList.toggle('hidden', !shippingEnabled);
+    if ($('#shippingSummaryLine')) $('#shippingSummaryLine').classList.toggle('hidden', !(shippingEnabled && shipping > 0));
+    if ($('#shippingSummaryAmount')) $('#shippingSummaryAmount').textContent = money(shipping);
     $('#grandTotal').textContent = money(grand);
     $('#totalCard').textContent = money(grand);
     $('#amountWords').textContent = 'Bằng chữ: ' + numberToVietnamese(Math.round(grand)) + '.';
     $('#accessoryCount').textContent = $('#includeAccessories').checked ? state.accessories.length : 0;
     $('#lineCount').textContent = state.aluminum.length + ($('#includeAccessories').checked ? state.accessories.length : 0);
     $('#aluminumCount').textContent = state.aluminum.length;
-    return { aluminumTotal, accessoryTotal, subtotal, discountAl:alDiscount, discountAccessories:acDiscount, discount, vat, oldDebt, grand };
+    return { aluminumTotal, accessoryTotal, subtotal, discountAl:alDiscount, discountAccessories:acDiscount, discount, vat, shipping, oldDebt, grand };
   }
   function numberToVietnamese(n) {
     if (!n) return 'không đồng';
@@ -153,6 +158,8 @@
     $('#oldDebtEnabled')?.addEventListener('change',()=>{calculate();saveDraft();fillOldDebt()});
     ['customerName','customerPhone'].forEach(id=>$('#'+id)?.addEventListener('change',fillOldDebt));
     $('#oldDebtAmount')?.addEventListener('input',()=>{calculate();saveDraft()});
+    $('#shippingEnabled')?.addEventListener('change',()=>{calculate();saveDraft()});
+    $('#shippingFee')?.addEventListener('input',()=>{calculate();saveDraft()});
     $('#accessoryRows').addEventListener('change',e=>{const cb=e.target.closest('[data-discount-item]');if(!cb)return;const item=state.accessories.find(x=>x.id===cb.dataset.discountItem);if(item)item.discountEligible=cb.checked;calculate();saveDraft()});
     $('#discountAccessoriesOnly')?.addEventListener('change',calculate);
     ['aluminumRows','accessoryRows'].forEach(id=>$('#'+id).addEventListener('input',e=>{if(e.target.matches('[data-field]')){calculate();saveDraft()}}));
@@ -414,12 +421,12 @@
   }
   function newQuote() {
     if(!confirm('Tạo phiếu báo giá mới? Các dòng hiện tại sẽ được làm mới.'))return;
-    state.aluminum=[];state.accessories=[];renderRows();$('#customerSelect').value='';$('#selectedCustomerLabel').textContent='— Chọn khách hàng trong danh mục —';$('#customerName').value='';$('#customerPhone').value='';$('#customerContact').value='';$('#customerAddress').value='';$('#quoteNotes').value='';$('#discountAlValue').value='0';$('#discountAccValue').value='0';$('#discountAlType').value='percent';$('#discountAccType').value='percent';$('#vatRate').value='8';if($('#oldDebtEnabled'))$('#oldDebtEnabled').checked=false;if($('#oldDebtAmount'))$('#oldDebtAmount').value='0';if($('#vatEnabled')){$('#vatEnabled').checked=false;$('#vatRate').disabled=true;}$('#includeAccessories').checked=true;$('#includeAccessories').dispatchEvent(new Event('change'));
+    state.aluminum=[];state.accessories=[];renderRows();$('#customerSelect').value='';$('#selectedCustomerLabel').textContent='— Chọn khách hàng trong danh mục —';$('#customerName').value='';$('#customerPhone').value='';$('#customerContact').value='';$('#customerAddress').value='';$('#quoteNotes').value='';$('#discountAlValue').value='0';$('#discountAccValue').value='0';$('#discountAlType').value='percent';$('#discountAccType').value='percent';$('#vatRate').value='8';if($('#oldDebtEnabled'))$('#oldDebtEnabled').checked=false;if($('#oldDebtAmount'))$('#oldDebtAmount').value='0';if($('#shippingEnabled'))$('#shippingEnabled').checked=false;if($('#shippingFee'))$('#shippingFee').value='0';if($('#vatEnabled')){$('#vatEnabled').checked=false;$('#vatRate').disabled=true;}$('#includeAccessories').checked=true;$('#includeAccessories').dispatchEvent(new Event('change'));
     const seq=String(Date.now()).slice(-3);$('#quoteCode').textContent=`BG-${String(today.getFullYear()).slice(-2)}${pad(today.getMonth()+1)}${pad(today.getDate())}-${seq}`;calculate();saveDraft();notify('Đã tạo phiếu báo giá mới.');
   }
   function buildQuotePayload() {
     const sums=calculate();
-    return {company:{name:'CÔNG TY TNHH KINH DOANH TỔNG HỢP HẢI HÀ HƯNG'},quote:{code:$('#quoteCode').textContent,date:fmtDateISO(new Date()),validityDays:Number($('#validity').value)||15,salesperson:$('#salesperson').value},customer:{name:$('#customerName').value.trim(),phone:$('#customerPhone').value,contact:$('#customerContact').value,address:$('#customerAddress').value},aluminum:state.aluminum.map(x=>({...x})),accessoriesIncluded:$('#includeAccessories').checked,accessories:state.accessories.map(x=>({...x})),discount:{aluminum:{type:$('#discountAlType').value,value:Number($('#discountAlValue').value)||0,amount:sums.discountAl},accessories:{type:$('#discountAccType').value,value:Number($('#discountAccValue').value)||0,amount:sums.discountAccessories},type:'split',value:0,amount:sums.discount,selectedAccessoryIds:state.accessories.filter(x=>x.discountEligible).map(x=>x.id)},vatEnabled:$('#vatEnabled')?.checked===true,vatRate:$('#vatEnabled')?.checked?(Number($('#vatRate').value)||0):0,oldDebtEnabled:$('#oldDebtEnabled')?.checked===true,oldDebt:$('#oldDebtEnabled')?.checked?Math.max(0,Number($('#oldDebtAmount')?.value)||0):0,totals:sums,notes:$('#quoteNotes').value,deliveryTime:$('#deliveryTime').value,paymentTerms:$('#paymentTerms').value,savedAt:new Date().toISOString()};
+    return {company:{name:'CÔNG TY TNHH KINH DOANH TỔNG HỢP HẢI HÀ HƯNG'},quote:{code:$('#quoteCode').textContent,date:fmtDateISO(new Date()),validityDays:Number($('#validity').value)||15,salesperson:$('#salesperson').value},customer:{name:$('#customerName').value.trim(),phone:$('#customerPhone').value,contact:$('#customerContact').value,address:$('#customerAddress').value},aluminum:state.aluminum.map(x=>({...x})),accessoriesIncluded:$('#includeAccessories').checked,accessories:state.accessories.map(x=>({...x})),discount:{aluminum:{type:$('#discountAlType').value,value:Number($('#discountAlValue').value)||0,amount:sums.discountAl},accessories:{type:$('#discountAccType').value,value:Number($('#discountAccValue').value)||0,amount:sums.discountAccessories},type:'split',value:0,amount:sums.discount,selectedAccessoryIds:state.accessories.filter(x=>x.discountEligible).map(x=>x.id)},vatEnabled:$('#vatEnabled')?.checked===true,vatRate:$('#vatEnabled')?.checked?(Number($('#vatRate').value)||0):0,shippingEnabled:$('#shippingEnabled')?.checked===true,shippingFee:$('#shippingEnabled')?.checked?Math.max(0,Number($('#shippingFee')?.value)||0):0,oldDebtEnabled:$('#oldDebtEnabled')?.checked===true,oldDebt:$('#oldDebtEnabled')?.checked?Math.max(0,Number($('#oldDebtAmount')?.value)||0):0,totals:sums,notes:$('#quoteNotes').value,deliveryTime:$('#deliveryTime').value,paymentTerms:$('#paymentTerms').value,savedAt:new Date().toISOString()};
   }
 
   window.__hhhPayload=buildQuotePayload;
@@ -482,6 +489,7 @@
         row(['Chiết khấu phụ kiện chung (đ)',[n(p.discount?.accessories?.amount ?? t.discountAccessories),'Number']]),
         row(['Tổng chiết khấu (đ)',[n(p.discount?.amount ?? t.discount),'Number']]),
         row(['VAT (%)',[n(p.vatRate),'Number']]), row(['Tiền VAT (đ)',[n(t.vat),'Number']]),
+        row(['Cước vận chuyển (đ)',[p.shippingEnabled?n(p.shippingFee):0,'Number']]),
         row(['Công nợ cũ (đ)',[p.oldDebtEnabled?n(p.oldDebt):0,'Number']]),
         row(['TỔNG THANH TOÁN (đ)',[n(t.grand),'Number']]),
         row(['Thời gian giao hàng',p.deliveryTime||'']), row(['Điều khoản thanh toán',p.paymentTerms||'']),
@@ -497,6 +505,7 @@
         row(['Tổng chiết khấu (đ)',[n(p.discount?.amount ?? t.discount),'Number']]),
         row(['Thuế VAT (%)',[n(p.vatRate),'Number']]),
         row(['Tiền VAT (đ)',[n(t.vat),'Number']]),
+        row(['Cước vận chuyển (đ)',[p.shippingEnabled?n(p.shippingFee):0,'Number']]),
         row(['Công nợ cũ (đ)',[p.oldDebtEnabled?n(p.oldDebt):0,'Number']]),
         row(['TỔNG THANH TOÁN (đ)',[n(t.grand),'Number']])
       ];
@@ -525,6 +534,7 @@
     $('#discountAlValue').value=String(d.aluminum?.value??(d.type==='split'?0:d.value??0));$('#discountAlType').value=d.aluminum?.type||(d.type==='split'?'percent':d.type||'percent');
     $('#discountAccValue').value=String(d.accessories?.value??0);$('#discountAccType').value=d.accessories?.type||'percent';
     $('#vatEnabled').checked=p.vatEnabled===true;$('#vatRate').value=String(p.vatRate??8);$('#vatRate').disabled=!$('#vatEnabled').checked;
+    if($('#shippingEnabled')){$('#shippingEnabled').checked=p.shippingEnabled===true;$('#shippingFee').value=String(p.shippingFee??0);}
     $('#oldDebtEnabled').checked=p.oldDebtEnabled===true;$('#oldDebtAmount').value=String(p.oldDebt??0);
     $('#includeAccessories').checked=p.accessoriesIncluded!==false;
     state.aluminum=(p.aluminum||[]).map(x=>({...x,id:x.id||uid()}));state.accessories=(p.accessories||[]).map(x=>({...x,id:x.id||uid()}));

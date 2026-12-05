@@ -34,3 +34,10 @@
 - Phần Tổng hợp thanh toán có công tắc bật/tắt công nợ cũ; chỉ hiện dòng công nợ trên phiếu in khi bật và số tiền lớn hơn 0.
 - Công nợ cũ được cộng vào tổng thanh toán, không tính vào cơ sở tính VAT.
 - Công nợ cũ được đưa vào payload bản nháp và file Excel.
+
+
+## Bổ sung cước vận chuyển (2026-12-05)
+- Phần Tổng hợp thanh toán có công tắc `Bật cước vận chuyển`; khi bật hiện ô nhập `Phí vận chuyển` (₫).
+- Cước vận chuyển được cộng vào tổng thanh toán, không tính vào cơ sở tính VAT (giống công nợ cũ).
+- Phiếu in chỉ hiện dòng `Cước vận chuyển` khi công tắc bật và số tiền lớn hơn 0.
+- Payload bản nháp/lịch sử có thêm `shippingEnabled`, `shippingFee`, `totals.shipping`; file Excel có dòng `Cước vận chuyển (đ)`.

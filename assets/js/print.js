@@ -74,7 +74,9 @@
     const vat=p.vatEnabled===false?0:(num(totals.vat) || taxable*vatRate/100);
     const oldDebtEnabled=p.oldDebtEnabled===true;
     const oldDebt=oldDebtEnabled?Math.max(0,num(p.oldDebt ?? totals.oldDebt)):0;
-    const grand=(totals.grand!==undefined && totals.grand!==null)?num(totals.grand):taxable+vat+oldDebt;
+    const shippingEnabled=p.shippingEnabled===true;
+    const shipping=shippingEnabled?Math.max(0,num(p.shippingFee ?? totals.shipping)):0;
+    const grand=(totals.grand!==undefined && totals.grand!==null)?num(totals.grand):taxable+vat+shipping+oldDebt;
     const discountAl=num(totals.discountAl ?? p.discount?.aluminum?.amount);
     const discountAccCommon=num(totals.discountAccessories ?? p.discount?.accessories?.amount);
     const accessoryItemDiscountTotal=include ? accessories.reduce((s,x)=>s+num(x.qty)*num(x.price)*Math.min(100,Math.max(0,num(x.discountPercent)))/100,0) : 0;
@@ -91,6 +93,7 @@
     set('subtotal',money(subtotal));set('discountAl',money(discountAl));set('discountAcc',money(discountAcc));set('vatRate',vatRate);
     const debtRow=$('oldDebtRow');if(debtRow){const showDebt=oldDebtEnabled&&oldDebt>0;debtRow.hidden=!showDebt;debtRow.style.display=showDebt?'flex':'none';}set('oldDebt',money(oldDebt));
     const vatRow=$('vatRow');if(vatRow)vatRow.style.display=p.vatEnabled===true?'':'none';
+    const shipRow=$('shippingRow');if(shipRow){const showShip=shippingEnabled&&shipping>0;shipRow.hidden=!showShip;shipRow.style.display=showShip?'flex':'none';}set('shippingAmount',money(shipping));
     set('vatAmount',money(vat));set('grandTotal',money(grand));set('amountWords',numberWords(Math.round(grand)));
   }
   $('printBtn').addEventListener('click',()=>window.print());
