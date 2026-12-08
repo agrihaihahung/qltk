@@ -1,0 +1,93 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phân lập, tối ưu đoạn</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#172033;margin:0;padding:4px}h1{font-size:24px;margin:6px 0 2px}.mut{color:#5b6980;font-size:13px}
+.card{background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:14px;margin:10px 0}input,button{font:inherit;padding:8px 10px;border:1px solid #cfd8e6;border-radius:9px;background:#fff}
+button{font-weight:600;cursor:pointer}button.p{background:#1f5fd6;color:#fff;border-color:#1f5fd6}button.x{color:#d4472a}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0}.row label{font-size:13px;color:#5b6980}.row input{width:110px}.sp{flex:1}
+.tw{overflow-x:auto;max-height:50vh}table.g{border-collapse:collapse;width:100%;min-width:560px}table.g th{position:sticky;top:0;background:#f6f8fc;font-size:12px;color:#5b6980;padding:6px;border:1px solid #e3e8f0;text-align:left}
+table.g td{padding:0;border:1px solid #e3e8f0}table.g td input{width:100%;border:0;border-radius:0;padding:6px 8px}table.g td input:focus{outline:2px solid #1f5fd6;outline-offset:-2px}
+table.g td.n{width:34px;text-align:center;color:#99a3b5;font-size:12px;background:#f6f8fc}
+.res{border-radius:12px;padding:10px 14px;margin:10px 0;border:1px solid #e3e8f0}.res h3{margin:0 0 6px;font-size:15px}.res table{width:100%;border-collapse:collapse;font-size:13.5px}.res td,.res th{padding:4px 6px;border-top:1px solid rgba(0,0,0,.08);text-align:left}.res th{font-size:12px;color:#5b6980}.r{text-align:right;white-space:nowrap}
+.warn{color:#c62828;font-weight:600}.sum{font-weight:700}
+@media print{.noprint{display:none}body{padding:0}}
+</style></head><body>
+<h1>Phân lập, tối ưu đoạn</h1>
+<div class="mut noprint">Dán thẳng từ Excel / Google Sheets (4 cột: mã nhôm, mô tả, kích thước, số lượng) vào ô đầu tiên, bảng tự điền. Dòng tiêu đề được tự bỏ qua.</div>
+<div class="card noprint">
+ <div class="row"><label>Chiều dài cây (mm) <input id="stock" type="number" value="5900"></label>
+ <label>Hao mỗi mạch cắt (mm) <input id="kerf" type="number" value="0"></label><span class="sp"></span>
+ <button id="clr" class="x">Xóa hết</button></div>
+ <div class="tw"><table class="g"><thead><tr><th></th><th>Mã nhôm</th><th>Mô tả</th><th>Kích thước (mm)</th><th>Số lượng</th></tr></thead><tbody id="gb"></tbody></table></div>
+ <div class="row"><button id="calc" class="p">Tính tối ưu</button><button id="copy">Sao chép kết quả</button><button id="prn">In</button><span id="msg" class="mut"></span></div>
+</div>
+<div id="out"></div>
+<script>
+const $=id=>document.getElementById(id),COLORS=["#fce4ec","#e3f2fd","#e8f5e9","#fff3e0","#ede7f6","#f3e5f5","#fbe9e7","#f9fbe7","#e0f7fa","#ffe0b2","#dcedc8","#f8bbd0"],KEY='hhh_toi_uu_doan',COLS=4;
+// "3.660" (kiểu VN) = 3660; "3,5" hoặc "3.5" = 3.5
+const num=v=>{v=String(v??'').trim().replace(/\s/g,'');if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');else v=v.replace(',','.');const n=parseFloat(v);return isFinite(n)?n:NaN};
+let rows=[];try{rows=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}};
+function render(){
+  while(rows.length<15)rows.push(['','','','']);
+  $('gb').innerHTML=rows.map((r,i)=>`<tr><td class="n">${i+1}</td>`+r.map((v,j)=>`<td><input data-r="${i}" data-c="${j}" value="${String(v).replace(/"/g,'&quot;')}"></td>`).join('')+'</tr>').join('');
+}
+$('gb').addEventListener('input',e=>{const t=e.target;rows[+t.dataset.r][+t.dataset.c]=t.value;save()});
+// Dán nhiều ô kiểu Excel: điền từ ô đang đứng, tự thêm dòng
+$('gb').addEventListener('paste',e=>{
+  const t=e.target;if(!t.dataset.r)return;
+  const txt=(e.clipboardData||window.clipboardData).getData('text');
+  if(!/[\t\n]/.test(txt.trim()))return; // dán 1 ô thì để mặc định
+  e.preventDefault();
+  let lines=txt.replace(/\r/g,'').replace(/\n+$/,'').split('\n').map(l=>l.split('\t'));
+  if(+t.dataset.r===0&&+t.dataset.c===0&&lines.length&&isNaN(num(lines[0][2]))&&lines[0].length>=3)lines.shift(); // bỏ dòng tiêu đề
+  const r0=+t.dataset.r,c0=+t.dataset.c;
+  lines.forEach((l,i)=>{while(rows.length<=r0+i)rows.push(['','','','']);l.forEach((v,j)=>{if(c0+j<COLS)rows[r0+i][c0+j]=v.trim()})});
+  save();render();$('msg').textContent='Đã dán '+lines.length+' dòng.';
+});
+$('clr').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu đã nhập?')){rows=[];save();render();$('out').innerHTML='';$('msg').textContent=''}};
+
+// Xếp cây: giảm dần, thử First-Fit và Best-Fit, lấy cách ít cây hơn (hòa thì dư ít hơn)
+function pack(items,cap,kerf,best){
+  const bars=[];
+  for(const L of items){
+    const need=L+kerf;let k=-1;
+    for(let i=0;i<bars.length;i++){if(bars[i].left>=need&&(k<0||(best&&bars[i].left<bars[k].left))){k=i;if(!best)break}}
+    if(k<0){bars.push({cuts:[L],left:cap+kerf-need})}else{bars[k].cuts.push(L);bars[k].left-=need}
+  }
+  return bars;
+}
+let last=[];
+function calc(){
+  const cap=num($('stock').value),kerf=num($('kerf').value)||0;
+  if(!(cap>0)){$('msg').textContent='Nhập chiều dài cây.';return}
+  const groups={},order=[],bad=[];
+  rows.forEach((r,i)=>{
+    if(!String(r[0]).trim()&&!String(r[2]).trim())return;
+    const ma=String(r[0]).trim()||'(không mã)',len=num(r[2]),q=r[3]===''?1:Math.round(num(r[3]));
+    if(!(len>0)||!(q>0)){bad.push(i+1);return}
+    if(len>cap){bad.push(i+1);return}
+    if(!groups[ma]){groups[ma]=[];order.push(ma)}
+    for(let k=0;k<q;k++)groups[ma].push(len);
+  });
+  last=[];let html='';
+  order.forEach((ma,gi)=>{
+    const items=groups[ma].sort((a,b)=>b-a);
+    const a=pack(items,cap,kerf,false),b=pack(items,cap,kerf,true);
+    const bars=b.length<a.length?b:a,used=items.reduce((s,x)=>s+x,0);
+    const waste=bars.length*cap-used;
+    last.push({ma,bars,cap,used,waste});
+    html+=`<div class="res" style="background:${COLORS[gi%COLORS.length]}"><h3>Mã nhôm: ${ma}</h3><table><tr><th>Cây số</th><th>Các đoạn cắt</th><th class="r">Dư (mm)</th></tr>`+
+      bars.map((x,i)=>`<tr><td>${i+1}</td><td>${x.cuts.join(', ')}</td><td class="r">${Math.round(x.left)}</td></tr>`).join('')+
+      `<tr class="sum"><td>Tổng số cây:</td><td>${bars.length} cây × ${cap} · ${items.length} đoạn</td><td class="r">Hao ${(waste/(bars.length*cap)*100).toFixed(1)}%</td></tr></table></div>`;
+  });
+  $('out').innerHTML=html||'<div class="mut">Chưa có dữ liệu hợp lệ.</div>';
+  $('msg').innerHTML=bad.length?`<span class="warn">Bỏ qua dòng ${bad.join(', ')} (thiếu số liệu hoặc dài hơn cây).</span>`:'Đã tính xong.';
+}
+$('calc').onclick=calc;$('prn').onclick=()=>window.print();
+$('copy').onclick=async()=>{
+  if(!last.length)calc();
+  const t=last.map(g=>[`Mã nhôm: ${g.ma}`,'Cây số\tCác đoạn cắt\tDư (mm)',...g.bars.map((x,i)=>`${i+1}\t${x.cuts.join(', ')}\t${Math.round(x.left)}`),`Tổng số cây:\t${g.bars.length}`,''].join('\n')).join('\n');
+  try{await navigator.clipboard.writeText(t);$('msg').textContent='Đã sao chép, dán vào Excel được.'}catch(e){$('msg').textContent='Trình duyệt chặn sao chép.'}
+};
+render();
+</script></body></html>
