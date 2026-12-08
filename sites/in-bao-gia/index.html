@@ -11,6 +11,8 @@
     <div class="toolbar-note"><span class="toolbar-dot"></span> Bản xem trước phiếu báo giá</div>
     <div class="toolbar-actions">
       <button class="btn btn-light" id="backBtn" type="button">← Quay lại</button>
+      <select id="exportType" class="btn btn-light" aria-label="Định dạng xuất"><option value="pdf">Tệp PDF</option><option value="png">Ảnh PNG</option></select>
+      <button class="btn btn-light" id="exportBtn" type="button">⬇ Tải xuống</button>
       <button class="btn btn-primary" id="printBtn" type="button">▣ In / Lưu PDF</button>
     </div>
   </nav>
@@ -111,6 +113,9 @@
     </section>
     <footer class="paper-footer"><span>HẢI HÀ HƯNG <b>•</b> ĐỒNG HÀNH CÙNG ĐỐI TÁC</span><span id="footerCode">BG-YYYYMMDD-001</span></footer>
   </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="../../assets/js/img-data.js"></script>
   <script src="../../assets/js/print.js"></script>
 </body>
 </html>

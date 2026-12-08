@@ -73,7 +73,7 @@
     const taxable=Math.max(0,subtotal-discount);
     const vat=p.vatEnabled===false?0:(num(totals.vat) || taxable*vatRate/100);
     const oldDebtEnabled=p.oldDebtEnabled===true;
-    const oldDebt=oldDebtEnabled?Math.max(0,num(p.oldDebt ?? totals.oldDebt)):0;
+    const oldDebt=oldDebtEnabled?num(p.oldDebt ?? totals.oldDebt):0;
     const shippingEnabled=p.shippingEnabled===true;
     const shipping=shippingEnabled?Math.max(0,num(p.shippingFee ?? totals.shipping)):0;
     const grand=(totals.grand!==undefined && totals.grand!==null)?num(totals.grand):taxable+vat+shipping+oldDebt;
@@ -91,12 +91,32 @@
     const alRow=$('discountAlRow'); if(alRow) { const showAl = alHasValue && discountAl !== 0; alRow.hidden = !showAl; alRow.style.display = showAl ? 'flex' : 'none'; }
     const accRow=$('discountAccRow'); if(accRow) { const showAcc = accHasValue && discountAcc !== 0; accRow.hidden = !showAcc; accRow.style.display = showAcc ? 'flex' : 'none'; }
     set('subtotal',money(subtotal));set('discountAl',money(discountAl));set('discountAcc',money(discountAcc));set('vatRate',vatRate);
-    const debtRow=$('oldDebtRow');if(debtRow){const showDebt=oldDebtEnabled&&oldDebt>0;debtRow.hidden=!showDebt;debtRow.style.display=showDebt?'flex':'none';}set('oldDebt',money(oldDebt));
+    const debtRow=$('oldDebtRow');if(debtRow){const showDebt=oldDebtEnabled&&oldDebt!==0;debtRow.hidden=!showDebt;debtRow.style.display=showDebt?'flex':'none';}set('oldDebt',money(oldDebt));const dl=debtRow&&debtRow.querySelector('span');if(dl)dl.textContent=oldDebt<0?'Công nợ (Hải Hà Hưng nợ khách)':'Công nợ cũ';
     const vatRow=$('vatRow');if(vatRow)vatRow.style.display=p.vatEnabled===true?'':'none';
     const shipRow=$('shippingRow');if(shipRow){const showShip=shippingEnabled&&shipping>0;shipRow.hidden=!showShip;shipRow.style.display=showShip?'flex':'none';}set('shippingAmount',money(shipping));
     set('vatAmount',money(vat));set('grandTotal',money(grand));set('amountWords',numberWords(Math.round(grand)));
   }
   $('printBtn').addEventListener('click',()=>window.print());
+  // Tải PDF / ảnh để gửi khách (html2canvas + jsPDF nạp ở in-bao-gia/index.html).
+  $('exportBtn').addEventListener('click',async()=>{
+    const b=$('exportBtn'),type=$('exportType').value,name=($('quoteCode').textContent||'bao-gia').trim();
+    if(!window.html2canvas||(type==='pdf'&&!window.jspdf)){alert('Chưa tải được thư viện xuất tệp, hãy kiểm tra mạng rồi thử lại.');return;}
+    b.disabled=true;const old=b.textContent;b.textContent='Đang xuất…';
+    try{
+      const c=await html2canvas(document.querySelector('.paper'),{scale:2,backgroundColor:'#fff',useCORS:true,onclone:d=>d.querySelectorAll('img').forEach(i=>{const k=(i.getAttribute('src')||'').split('/').pop();if(window.HHH_IMG&&HHH_IMG[k])i.src=HHH_IMG[k]})});
+      if(type==='png'){const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=name+'.png';a.click();}
+      else{
+        const pdf=new jspdf.jsPDF('p','mm','a4'),W=210,H=297,ph=Math.floor(c.width*H/W);
+        for(let y=0,i=0;y<c.height;y+=ph,i++){ // cắt theo từng trang A4
+          const part=document.createElement('canvas');part.width=c.width;part.height=Math.min(ph,c.height-y);
+          part.getContext('2d').drawImage(c,0,y,c.width,part.height,0,0,c.width,part.height);
+          if(i)pdf.addPage();pdf.addImage(part.toDataURL('image/jpeg',0.95),'JPEG',0,0,W,part.height*W/c.width);
+        }
+        pdf.save(name+'.pdf');
+      }
+    }catch(e){console.error(e);alert('Xuất tệp lỗi: '+e.message);}
+    b.disabled=false;b.textContent=old;
+  });
   $('backBtn').addEventListener('click',()=>{
     // Trang in thường mở bằng tab mới nên không có lịch sử để quay lại.
     if(window.history.length>1){history.back();return;}

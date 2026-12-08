@@ -74,7 +74,7 @@
     const vatEnabled = $('#vatEnabled')?.checked === true;
     const vat = vatEnabled ? taxable * (Number($('#vatRate').value)||0) / 100 : 0;
     const oldDebtEnabled = $('#oldDebtEnabled')?.checked === true;
-    const oldDebt = oldDebtEnabled ? Math.max(0, Number($('#oldDebtAmount')?.value)||0) : 0;
+    const oldDebt = oldDebtEnabled ? (Number($('#oldDebtAmount')?.value)||0) : 0;
     const shippingEnabled = $('#shippingEnabled')?.checked === true;
     const shipping = shippingEnabled ? Math.max(0, Number($('#shippingFee')?.value)||0) : 0;
     const grand = taxable + vat + shipping + oldDebt;
@@ -85,7 +85,7 @@
     $('#discountAmount').textContent = money(discount);
     $('#vatAmount').textContent = money(vat);
     if ($('#oldDebtInputLine')) $('#oldDebtInputLine').classList.toggle('hidden', !oldDebtEnabled);
-    if ($('#oldDebtSummaryLine')) $('#oldDebtSummaryLine').classList.toggle('hidden', !(oldDebtEnabled && oldDebt > 0));
+    if ($('#oldDebtSummaryLine')) $('#oldDebtSummaryLine').classList.toggle('hidden', !(oldDebtEnabled && oldDebt !== 0));
     if ($('#oldDebtSummaryAmount')) $('#oldDebtSummaryAmount').textContent = money(oldDebt);
     if ($('#shippingInputLine')) $('#shippingInputLine').classList.toggle('hidden', !shippingEnabled);
     if ($('#shippingSummaryLine')) $('#shippingSummaryLine').classList.toggle('hidden', !(shippingEnabled && shipping > 0));
@@ -243,7 +243,7 @@
     const name=$('#customerName').value.trim();if(!name)return;
     const r=await HHH.sb.rpc('quote_old_debt',{p_code:$('#quoteCode').textContent,p_name:name,p_phone:$('#customerPhone').value});
     if(r.error){notify('Không lấy được công nợ: '+r.error.message);return}
-    $('#oldDebtAmount').value=String(Math.max(0,Math.round(Number(r.data)||0)));calculate();saveDraft();
+    $('#oldDebtAmount').value=String(Math.round(Number(r.data)||0));calculate();saveDraft();
     notify('Đã lấy công nợ hiện tại của '+name+': '+money(r.data));
   }
   function selectCustomer() {
@@ -426,7 +426,7 @@
   }
   function buildQuotePayload() {
     const sums=calculate();
-    return {company:{name:'CÔNG TY TNHH KINH DOANH TỔNG HỢP HẢI HÀ HƯNG'},quote:{code:$('#quoteCode').textContent,date:fmtDateISO(new Date()),validityDays:Number($('#validity').value)||15,salesperson:$('#salesperson').value},customer:{name:$('#customerName').value.trim(),phone:$('#customerPhone').value,contact:$('#customerContact').value,address:$('#customerAddress').value},aluminum:state.aluminum.map(x=>({...x})),accessoriesIncluded:$('#includeAccessories').checked,accessories:state.accessories.map(x=>({...x})),discount:{aluminum:{type:$('#discountAlType').value,value:Number($('#discountAlValue').value)||0,amount:sums.discountAl},accessories:{type:$('#discountAccType').value,value:Number($('#discountAccValue').value)||0,amount:sums.discountAccessories},type:'split',value:0,amount:sums.discount,selectedAccessoryIds:state.accessories.filter(x=>x.discountEligible).map(x=>x.id)},vatEnabled:$('#vatEnabled')?.checked===true,vatRate:$('#vatEnabled')?.checked?(Number($('#vatRate').value)||0):0,shippingEnabled:$('#shippingEnabled')?.checked===true,shippingFee:$('#shippingEnabled')?.checked?Math.max(0,Number($('#shippingFee')?.value)||0):0,oldDebtEnabled:$('#oldDebtEnabled')?.checked===true,oldDebt:$('#oldDebtEnabled')?.checked?Math.max(0,Number($('#oldDebtAmount')?.value)||0):0,totals:sums,notes:$('#quoteNotes').value,deliveryTime:$('#deliveryTime').value,paymentTerms:$('#paymentTerms').value,savedAt:new Date().toISOString()};
+    return {company:{name:'CÔNG TY TNHH KINH DOANH TỔNG HỢP HẢI HÀ HƯNG'},quote:{code:$('#quoteCode').textContent,date:fmtDateISO(new Date()),validityDays:Number($('#validity').value)||15,salesperson:$('#salesperson').value},customer:{name:$('#customerName').value.trim(),phone:$('#customerPhone').value,contact:$('#customerContact').value,address:$('#customerAddress').value},aluminum:state.aluminum.map(x=>({...x})),accessoriesIncluded:$('#includeAccessories').checked,accessories:state.accessories.map(x=>({...x})),discount:{aluminum:{type:$('#discountAlType').value,value:Number($('#discountAlValue').value)||0,amount:sums.discountAl},accessories:{type:$('#discountAccType').value,value:Number($('#discountAccValue').value)||0,amount:sums.discountAccessories},type:'split',value:0,amount:sums.discount,selectedAccessoryIds:state.accessories.filter(x=>x.discountEligible).map(x=>x.id)},vatEnabled:$('#vatEnabled')?.checked===true,vatRate:$('#vatEnabled')?.checked?(Number($('#vatRate').value)||0):0,shippingEnabled:$('#shippingEnabled')?.checked===true,shippingFee:$('#shippingEnabled')?.checked?Math.max(0,Number($('#shippingFee')?.value)||0):0,oldDebtEnabled:$('#oldDebtEnabled')?.checked===true,oldDebt:$('#oldDebtEnabled')?.checked?(Number($('#oldDebtAmount')?.value)||0):0,totals:sums,notes:$('#quoteNotes').value,deliveryTime:$('#deliveryTime').value,paymentTerms:$('#paymentTerms').value,savedAt:new Date().toISOString()};
   }
 
   window.__hhhPayload=buildQuotePayload;

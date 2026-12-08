@@ -1125,7 +1125,7 @@ async function loadDupQ(cid){
 }
 function custOptions(D,m){
   const rows=CU.rows||[],sug=[...m.exact,...m.similar],ids=new Set(sug.map(c=>c.id));
-  const opt=c=>`<option value="${c.id}"${D.mode==='count'&&String(c.id)===D.cid?' selected':''}>${esc(c.name)}${c.phone?' · '+esc(c.phone):''}${c.debt>0?' · đang nợ '+fmt(c.debt):''}</option>`;
+  const opt=c=>`<option value="${c.id}"${D.mode==='count'&&String(c.id)===D.cid?' selected':''}>${esc(c.name)}${c.phone?' · '+esc(c.phone):''}${c.debt>0?' · đang nợ '+fmt(c.debt):c.debt<0?' · mình nợ khách '+fmt(-c.debt):''}</option>`;
   return `<option value=""${!D.mode?' selected':''}>— Chọn khách tính công nợ —</option><option value="skip"${D.mode==='skip'?' selected':''}>Không tính công nợ (khách lẻ / đã thu tiền ngay)</option>`
     +(sug.length?`<optgroup label="Gợi ý theo tên trên phiếu">${sug.map(opt).join('')}</optgroup>`:'')
     +`<optgroup label="Tất cả khách hàng">${rows.filter(c=>!ids.has(c.id)).map(opt).join('')}</optgroup>`;
