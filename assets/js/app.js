@@ -24,14 +24,14 @@
     state.accessories = [];
     renderRows(); calculate(); bindEvents(); restoreDraft(); loadCatalog(); loadCustomers();
   }
-  const BAR_LEN = 6; // chiều dài chuẩn (m) của thanh nhôm trong danh mục; kg/thanh trong danh mục ứng với chiều dài này
+  const BAR_LEN = 6000; // chiều dài chuẩn (mm) của thanh nhôm trong danh mục; kg/thanh trong danh mục ứng với chiều dài này
   function uid() { return Math.random().toString(36).slice(2, 10); }
   function renderRows() {
     $('#aluminumRows').innerHTML = state.aluminum.map((item, i) => `<tr data-id="${item.id}" data-kind="aluminum">
       <td>${i+1}</td><td><span class="product-name">${escapeHtml(item.name || 'Sản phẩm nhôm')}</span><span class="product-code"><span class="code-tag">${escapeHtml(item.code || 'CHƯA CÓ MÃ')}</span></span></td>
       <td><input class="cell-input color-input" data-field="color" aria-label="Màu sắc" value="${escapeHtml(item.color)}" /></td>
       <td><input class="cell-input spec-input" data-field="spec" aria-label="Quy cách" value="${escapeHtml(item.spec)}" /></td>
-      <td class="len-col align-right"><input class="cell-input qty-input" data-field="len" type="number" min="0" step="0.01" aria-label="Chiều dài thanh (m)" value="${Number(item.len)||BAR_LEN}" title="Chuẩn ${BAR_LEN} m; đổi chiều dài thì trọng lượng và thành tiền đổi theo" /></td>
+      <td class="len-col align-right"><input class="cell-input qty-input" data-field="len" type="number" min="0" step="1" aria-label="Chiều dài thanh (mm)" value="${Number(item.len)||BAR_LEN}" title="Chuẩn ${BAR_LEN} mm; đổi chiều dài thì trọng lượng và thành tiền đổi theo" /></td>
       <td class="align-right"><input class="cell-input qty-input" data-field="qty" type="number" min="0" step="any" aria-label="Số lượng" value="${Number(item.qty)||0}" /></td>
       <td><span class="unit-cell">${escapeHtml(item.unit || 'Thanh')}</span></td>
       <td class="align-right"><input class="cell-input price-input" data-field="price" type="number" min="0" step="100" aria-label="Đơn giá nhôm (VND/kg)" value="${Number(item.price)||0}" ${state.aluminumPriceEditEnabled ? '' : 'readonly'} title="${state.aluminumPriceEditEnabled ? 'Đang bật chỉnh sửa đơn giá nhôm' : 'Đơn giá đang khóa; bật Sửa đơn giá khi cần thay đổi'}" /></td>
@@ -50,12 +50,13 @@
   // kg/thanh = kg chuẩn × chiều dài / chiều dài chuẩn. Giữ kg chuẩn ở w0 để đổi qua lại không sai số.
   function applyLen(item, tr) {
     if (!item.w0) { item.w0 = Number(item.weight) || 0; item.len0 = item.len0 || BAR_LEN; }
+    if (item.len0 < 100) { item.len0 *= 1000; if (item.len) item.len *= 1000; } // dữ liệu bản trước lưu bằng mét
     if (!item.len) item.len = item.len0;
     const w = Math.round(item.w0 * item.len / item.len0 * 10000) / 10000;
     if (w !== Number(item.weight) || item.lenSeen !== item.len) {
       item.weight = w; item.lenSeen = item.len;
       if (item.w0) {
-        item.spec = `${formatWeight(w)} kg/thanh` + (item.len !== item.len0 ? ` · dài ${item.len} m` : '');
+        item.spec = `${formatWeight(w)} kg/thanh` + (item.len !== item.len0 ? ` · dài ${item.len} mm` : '');
         const sp = tr.querySelector('[data-field="spec"]'); if (sp) sp.value = item.spec;
       }
     }

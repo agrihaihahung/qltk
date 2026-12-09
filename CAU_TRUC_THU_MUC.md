@@ -101,5 +101,5 @@ Thứ tự triển khai: (1) chạy `supabase-update-15.sql` trong SQL Editor; (
 - Đã bỏ: nút Lưu vào Drive (và `drive-save.gs`), tải tệp JSON khi lưu báo giá, nút JSON / Nhập JSON ở Lịch sử báo giá, Xuất kho / Nhập kho từ ảnh phiếu (và Edge Function `parse-order`). Phiếu ảnh đã tạo trước đó vẫn xem và gán công nợ được ở Chờ duyệt; số liệu công nợ và báo cáo không đổi.
 - Tổng quan, "Khách hàng xuất nhiều nhất": `dashboard_top_customers` / `dashboard_customer_items` đọc từ `report_sales` nên khớp Báo cáo và Công nợ; nhôm hiện kg/tấn (số thanh × `items.weight_kg`).
 - Báo cáo: nhôm thanh quy ra kg / tấn thay vì thanh; bảng phân tích gộp thành một bảng có tab (mã hàng / khách / hệ / tháng).
-- Báo giá nhôm: nút "Sửa chiều dài" hiện cột Dài (m). kg/thanh = kg chuẩn × dài / 6 m (hằng `BAR_LEN` trong `assets/js/app.js`), thành tiền đổi theo.
+- Báo giá nhôm: nút "Sửa chiều dài" hiện cột Dài (mm). kg/thanh = kg chuẩn × dài / 6000 mm (hằng `BAR_LEN` trong `assets/js/app.js`), thành tiền đổi theo.
 - Trang `sites/toi-uu-doan` (tuyến `#/toi-uu-doan`): dán từ Excel, tối ưu cắt thanh theo mã nhôm, có ô "Còn lại tối thiểu".
