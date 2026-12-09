@@ -10,7 +10,7 @@ globalThis.document={querySelectorAll:()=>[]};
 const nrm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
 const fmt=n=>Number(n).toLocaleString('vi-VN',{maximumFractionDigits:2});
 const esc=s=>String(s==null?'':s);
-const items=[{id:1,code:'K55-01',name:'Cửa đi',type:'Thanh định hình',spec:'Xingfa 55 · 6m',fin:'Trắng',unit:'thanh'},{id:2,code:'PK-1',name:'Khóa',type:'Phụ kiện',spec:'',fin:'',unit:'chiếc'}];
+const items=[{id:1,code:'K55-01',name:'Cửa đi',type:'Thanh định hình',spec:'Xingfa 55 · 6m',fin:'Trắng',unit:'thanh',weight_kg:2.5},{id:2,code:'PK-1',name:'Khóa',type:'Phụ kiện',spec:'',fin:'',unit:'chiếc'}];
 const R=(o)=>({item_id:null,user_email:'a@x',note:'',grp:'g',src:'quote',ref:'BG-1',cust:'Anh Nam',value:null,...o});
 const sales=[
   R({id:1,created_at:'2026-11-05T03:00:00Z',code:'K55-01',qty:10,item_id:1,grp:'g1',value:1000}),
@@ -27,8 +27,8 @@ const stock=[
 const views={report_sales:sales,report_stock:stock};
 const sb={from:t=>{const data=views[t];const q={select:()=>q,order:()=>q,range:()=>Promise.resolve({data})};return q}};
 const fetchAll=async mk=>({data:(await mk().range(0,999)).data});
-const f=new Function('$','nrm','fmt','esc','S','sb','fetchAll','itemById','sysOf','dateVi','rpcMsg',code+';return {RP,loadRpt,rpFiltered,rpOrders,rpOrdN,rpSum,rpRows,rpDraw}');
-const S={items},{RP,loadRpt,rpFiltered,rpOrders,rpOrdN,rpSum,rpRows,rpDraw}=f($,nrm,fmt,esc,S,sb,fetchAll,id=>items.find(i=>i.id===id),i=>String(i.spec).split('·')[0].trim(),t=>t,e=>e.message);
+const f=new Function('$','nrm','fmt','esc','S','sb','fetchAll','itemById','sysOf','dateVi','rpcMsg','kgTxt',code+';return {RP,loadRpt,rpFiltered,rpOrders,rpOrdN,rpSum,rpRows,rpDraw}');
+const S={items},{RP,loadRpt,rpFiltered,rpOrders,rpOrdN,rpSum,rpRows,rpDraw}=f($,nrm,fmt,esc,S,sb,fetchAll,id=>items.find(i=>i.id===id),i=>String(i.spec).split('·')[0].trim(),t=>t,e=>e.message,k=>k>=1000?fmt(k/1000)+' tấn':fmt(Math.round(k))+' kg');
 await loadRpt();
 assert.equal(RP.sales.rows.length,5);
 RP.f={codes:[],cust:[],mode:'order'};
@@ -57,4 +57,5 @@ RP.type='in';rpDraw();assert.ok(!E['#rpHead'].innerHTML.includes('Giá trị'));
 RP.type='ret';rpDraw();assert.ok(E['#rpHead'].innerHTML.includes('Giá trị'));
 views.report_stock=undefined;                                                    // thiếu view: báo rõ cần chạy SQL nào
 RP.stock={err:{message:'relation "report_stock" does not exist'}};RP.type='in';rpDraw();assert.ok(E['#rpBody'].innerHTML.includes('update-18'));
+RP.type='sold';rpDraw();assert.ok(E['#rpKpi'].innerHTML.includes('30 kg'));   // nhôm thanh quy ra kg: (10+2) thanh × 2,5 kg
 console.log('OK');

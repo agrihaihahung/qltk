@@ -95,3 +95,11 @@ Thứ tự triển khai: (1) chạy `supabase-update-15.sql` trong SQL Editor; (
 - Thêm hãng khác: tạo file SQL tương tự (insert vào `items` với `catalog_kind='aluminum'`, `track_stock=false`, `brand='<hãng>'`), hoặc thêm tay ở trang Danh mục sản phẩm.
 
 - Đề xuất đặt hàng: bộ lọc (tìm kiếm, loại, hệ nhôm, màu, tình trạng, nhà cung cấp), mặc định chưa tick mã nào; nút **Tạo đơn đặt hàng** lưu vào bảng `purchase_orders` (supabase-update-23.sql) và mở trang in A4; thẻ **Đơn đã tạo** xem lại, in lại, đổi trạng thái.
+
+
+## Cập nhật 24 (supabase-update-24.sql, chạy SAU update-23)
+- Đã bỏ: nút Lưu vào Drive (và `drive-save.gs`), tải tệp JSON khi lưu báo giá, nút JSON / Nhập JSON ở Lịch sử báo giá, Xuất kho / Nhập kho từ ảnh phiếu (và Edge Function `parse-order`). Phiếu ảnh đã tạo trước đó vẫn xem và gán công nợ được ở Chờ duyệt; số liệu công nợ và báo cáo không đổi.
+- Tổng quan, "Khách hàng xuất nhiều nhất": `dashboard_top_customers` / `dashboard_customer_items` đọc từ `report_sales` nên khớp Báo cáo và Công nợ; nhôm hiện kg/tấn (số thanh × `items.weight_kg`).
+- Báo cáo: nhôm thanh quy ra kg / tấn thay vì thanh; bảng phân tích gộp thành một bảng có tab (mã hàng / khách / hệ / tháng).
+- Báo giá nhôm: nút "Sửa chiều dài" hiện cột Dài (m). kg/thanh = kg chuẩn × dài / 6 m (hằng `BAR_LEN` trong `assets/js/app.js`), thành tiền đổi theo.
+- Trang `sites/toi-uu-doan` (tuyến `#/toi-uu-doan`): dán từ Excel, tối ưu cắt thanh theo mã nhôm, có ô "Còn lại tối thiểu".

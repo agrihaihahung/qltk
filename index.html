@@ -232,7 +232,7 @@ tr.void td{color:#9aa9bc}tr.void .n2,tr.void td.num{text-decoration:line-through
 @media (max-width:900px){.dgrid{grid-template-columns:1fr}}
 .tag.pend{background:var(--amberbg);color:var(--amber)}
 body:not(.boss) #rows [data-a="edit"],body:not(.boss) #imp,body:not(.boss) #add,body:not(.boss) #remSet,body:not(.boss) [data-rem],body:not(.boss) #cDone,body:not(.boss) #lgBody button[data-i]{display:none!important}
-body.viewer #rows [data-a="in"],body.viewer #rows [data-a="out"],body.viewer #ord,body.viewer #inImg,body.viewer #dcAdd,body.viewer #dcRows button,body.viewer #cDone{display:none!important}
+body.viewer #rows [data-a="in"],body.viewer #rows [data-a="out"],body.viewer #dcAdd,body.viewer #dcRows button,body.viewer #cDone{display:none!important}
 body.ctv #nav,body.ctv #nav2,body.ctv #nav3,body.ctv #lblKho,body.ctv #lblHt,body.ctv #tabbar,body.ctv .s-label{display:none!important}body.ctv main>*{display:none!important}body.ctv main::before{content:"Tài khoản cộng tác viên (CSKH) hiện không còn trang nào để dùng. Vui lòng liên hệ quản lý.";display:block;padding:32px 8px;color:var(--mute)}
 body.ctv .mainc{padding-bottom:48px}
 body.ctvkho #nav button:not([data-nav="stock"]),body.ctvkho #nav2,body.ctvkho #nav3,body.ctvkho .s-label:not(#lblKho),body.ctvkho #tabbar,body.ctvkho #stockView .pg-act,body.ctvkho #rows .acts,body.ctvkho #rows td:has(>.acts),body.ctvkho #stockView thead th:last-child{display:none!important}
@@ -248,7 +248,7 @@ body.ctvkho .mainc{padding-bottom:48px}
     </div>
     <div>
       <h1>Quản lý tồn kho nhôm</h1>
-      <p>Nhập, xuất và theo dõi từng thanh nhôm, tấm nhôm và phụ kiện. Tải ảnh phiếu báo đơn hàng lên để xuất kho tự động.</p>
+      <p>Nhập, xuất và theo dõi từng thanh nhôm, tấm nhôm và phụ kiện.</p>
     </div>
     <svg class="a-prof" viewBox="0 0 320 320" fill="none" stroke="#cfe2fb" stroke-width="3" aria-hidden="true">
       <rect x="30" y="30" width="260" height="260" rx="10"/>
@@ -322,7 +322,7 @@ body.ctvkho .mainc{padding-bottom:48px}
       <div class="card tablecard"><div class="card-head"><div><h3>Tồn lâu không xuất</h3><small id="dzSum"></small></div><div class="card-tools"><select id="dzDays" aria-label="Ngưỡng"><option value="30">≥ 30 ngày</option><option value="60">≥ 60 ngày</option><option value="90" selected>≥ 90 ngày</option><option value="180">≥ 180 ngày</option></select></div></div><div class="wrap" style="border:0"><table style="min-width:420px"><thead><tr><th>Mã / Tên</th><th class="num">Tồn</th><th class="num">Giá trị</th><th class="num">Xuất cuối</th></tr></thead><tbody id="dzRows"></tbody></table></div></div>
     </div>
     <div class="dgrid">
-      <div class="card tablecard" style="grid-column:1/-1"><div class="card-head"><div><h3>Khách hàng xuất nhiều nhất</h3><small id="tcSum">Bấm vào một khách hàng để xem mặt hàng họ lấy nhiều nhất. Không tính đơn đã hủy.</small></div><div class="card-tools"><select id="tcDays" aria-label="Khoảng thời gian"><option value="30">30 ngày</option><option value="90">90 ngày</option><option value="365">12 tháng</option></select><select id="tcMet" aria-label="Xếp theo"><option value="value">Theo giá trị</option><option value="qty">Theo số lượng</option><option value="orders">Theo số đơn</option><option value="lines">Theo số dòng</option></select></div></div><div class="wrap" style="border:0"><table style="min-width:520px"><thead><tr><th>Khách hàng</th><th class="num">Số đơn</th><th class="num">Số lượng</th><th class="num">Giá trị (đ)</th></tr></thead><tbody id="tcRows"></tbody></table></div></div>
+      <div class="card tablecard" style="grid-column:1/-1"><div class="card-head"><div><h3>Khách hàng xuất nhiều nhất</h3><small id="tcSum">Bấm vào một khách hàng để xem mặt hàng họ lấy nhiều nhất. Nhôm tính theo kg/tấn, không tính đơn đã hủy, đã trừ hoàn kho.</small></div><div class="card-tools"><select id="tcDays" aria-label="Khoảng thời gian"><option value="30">30 ngày</option><option value="90">90 ngày</option><option value="365">12 tháng</option></select><select id="tcMet" aria-label="Xếp theo"><option value="value">Theo giá trị</option><option value="qty">Theo số lượng</option><option value="orders">Theo số đơn</option><option value="lines">Theo số dòng</option></select></div></div><div class="wrap" style="border:0"><table style="min-width:520px"><thead><tr><th>Khách hàng</th><th class="num">Số đơn</th><th class="num">Khối lượng / SL</th><th class="num">Giá trị (đ)</th></tr></thead><tbody id="tcRows"></tbody></table></div></div>
     </div>
   </div>
   <div id="poView" hidden>
@@ -337,7 +337,7 @@ body.ctvkho .mainc{padding-bottom:48px}
   <div id="stockView" hidden>
     <div class="pg-head">
       <div><div class="eyebrow">QUẢN LÝ KHO</div><h1 id="pgTitle">Tồn kho</h1><p id="pgSub">Theo dõi số lượng nhôm thanh và phụ kiện, xuất kho nhanh từ phiếu báo đơn hàng.</p></div>
-      <div class="pg-act"><button id="toPO" hidden>Đề xuất đặt hàng</button><button id="inImg">Nhập kho từ ảnh phiếu</button><button id="imp">Nhập từ Excel</button><button id="add">Thêm vật tư</button><button class="primary" id="ord">Xuất kho từ ảnh phiếu</button></div>
+      <div class="pg-act"><button id="toPO" hidden>Đề xuất đặt hàng</button><button id="imp">Nhập từ Excel</button><button id="add">Thêm vật tư</button></div>
     </div>
     <div class="cards">
       <div class="card stat"><div class="st-top"><span class="lab">MÃ VẬT TƯ</span><span class="ico "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg></span></div><b id="sItems">0</b><small>Nhôm thanh và phụ kiện</small></div>
@@ -436,7 +436,7 @@ body.ctvkho .mainc{padding-bottom:48px}
       <div class="pg-act"><button id="rpRefresh">Làm mới</button><button class="primary" id="rpFilter">Bộ lọc nâng cao</button></div></div>
     <div class="card fbar" style="align-items:center"><div class="seg" id="rpType"></div><div id="rpChips" style="flex:1 1 260px;color:var(--mute);font-size:13.5px"></div></div>
     <div class="cards" id="rpKpi"></div>
-    <div class="rpg" id="rpBrk"></div>
+    <div id="rpBrk" style="margin-bottom:16px"></div>
     <div class="card tablecard"><div class="card-head"><div><h3 id="rpTitle">Chi tiết</h3><small id="rpInfo"></small></div></div>
       <div class="wrap"><table><thead id="rpHead"></thead><tbody id="rpBody"></tbody><tfoot id="rpFoot"></tfoot></table></div></div>
   </div>
@@ -521,35 +521,6 @@ body.ctvkho .mainc{padding-bottom:48px}
   </div>
 </dialog>
 
-<dialog id="dOrd" style="width:min(900px,calc(100vw - 24px))">
-  <h2>Xuất kho từ ảnh phiếu</h2>
-  <p class="hint">Tải ảnh phiếu báo đơn hàng (hoặc dán ảnh bằng Ctrl+V). Hệ thống đọc các dòng hàng, đối chiếu mã trong kho và chỉ trừ tồn khi mọi dòng đều khớp.</p>
-  <label class="drop" id="oDrop"><input type="file" id="oFile" accept="image/*" hidden><span>Bấm để chọn ảnh, hoặc kéo thả, hoặc dán ảnh vào đây</span></label>
-  <div id="oBusy" hidden style="margin-top:12px;font-weight:500"></div>
-  <div id="oBody" hidden>
-    <div class="grid" style="margin-top:12px">
-      <label>Khách hàng<input id="oCust"></label>
-      <label>Ngày phiếu<input id="oDate" placeholder="dd/mm/yyyy"></label>
-    </div>
-    <div class="wrap" style="max-height:320px;overflow:auto;margin-top:10px">
-      <table style="min-width:1000px"><thead><tr><th>Mã trên phiếu</th><th>Số lượng · ĐVT</th><th class="num">Đơn giá</th><th class="num">Thành tiền</th><th>Mã trong kho</th><th class="num">Tồn</th><th>Kết quả</th></tr></thead><tbody id="oRows"></tbody></table>
-    </div>
-    <div class="grid" style="margin-top:10px">
-      <label>Chiết khấu (đ, nếu có)<input id="oDisc" type="number" min="0" step="any"></label>
-      <label>Tổng giá trị đơn hàng trên phiếu (đ)<input id="oTotal" type="number" min="0" step="any"></label>
-    </div>
-    <div id="oChk" style="margin-top:6px"></div>
-    <div id="oDebt"></div>
-    <div id="oSum" style="margin-top:10px;font-weight:500"></div>
-  </div>
-  <div id="oDone" hidden></div>
-  <div class="err" id="eOrd"></div>
-  <div class="foot">
-    <button class="left" id="oAgain" hidden>Xuất phiếu khác</button>
-    <button id="cOrd">Đóng</button>
-    <button class="primary" id="sOrd" disabled>Xuất kho</button>
-  </div>
-</dialog>
 
 <dialog id="dDebt" style="width:min(560px,calc(100vw - 24px))">
   <h2>Công nợ phiếu xuất kho</h2>
@@ -560,20 +531,6 @@ body.ctvkho .mainc{padding-bottom:48px}
   <div class="foot"><button id="cDebt">Đóng</button><button class="primary" id="sDebt">Lưu</button></div>
 </dialog>
 
-<dialog id="dIn" style="width:min(900px,calc(100vw - 24px))">
-  <h2>Nhập kho từ ảnh phiếu</h2>
-  <p class="hint">Tải ảnh phiếu báo đơn hàng của nhà cung cấp (nhôm thanh hoặc phụ kiện), hoặc dán ảnh bằng Ctrl+V. Hệ thống đọc các dòng và khớp mã trong kho; mã chưa có sẽ được tạo mới khi phiếu được duyệt. Nhân viên gửi phiếu chờ duyệt, quản lý duyệt xong tồn mới tăng.</p>
-  <label class="drop" id="nDrop"><input type="file" id="nFile" accept="image/*" hidden><span>Bấm để chọn ảnh, hoặc kéo thả, hoặc dán ảnh vào đây</span></label>
-  <div id="nBusy" hidden style="margin-top:12px;font-weight:500"></div>
-  <div id="nBody" hidden>
-    <div class="grid" style="margin-top:12px"><label>Nhà cung cấp<input id="nSup" list="nSupList" autocomplete="off" placeholder="VD: Kenwin, Ocimi"></label><label>Ngày phiếu<input id="nDate" placeholder="dd/mm/yyyy"></label></div>
-    <datalist id="nSupList"></datalist>
-    <div class="wrap" style="max-height:320px;overflow:auto;margin-top:10px"><table style="min-width:780px"><thead><tr><th>Mã trên phiếu</th><th>Số lượng</th><th>Mã trong kho</th><th class="num">Tồn</th><th>Kết quả</th></tr></thead><tbody id="nRows"></tbody></table></div>
-    <div id="nSum" style="margin-top:10px;font-weight:500"></div>
-  </div>
-  <div class="err" id="eIn"></div>
-  <div class="foot"><button id="cIn">Đóng</button><button class="primary" id="sIn" disabled>Gửi phiếu nhập</button></div>
-</dialog>
 
 <div id="toast" hidden></div>
 
@@ -1020,72 +977,8 @@ function downloadTemplate(){
 }
 $('#imp').onclick=openImport;$('#iFile').onchange=readFile;$('#iMode').onchange=()=>{if(impRows.length)evalImp()};
 $('#sImp').onclick=runImport;$('#cImp').onclick=()=>$('#dImp').close();$('#tpl').onclick=downloadTemplate;
-let ord=null;
-const colorOk=(a,b)=>{const x=nrm(a),y=nrm(b);return !x||!y||x===y||x.includes(y)||y.includes(x)};
-function resizeImage(file,max=2400){
-  return new Promise((res,rej)=>{
-    const img=new Image(),u=URL.createObjectURL(file);
-    img.onload=()=>{
-      const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
-      c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
-      res(c.toDataURL('image/jpeg',0.9).split(',')[1]);
-    };
-    img.onerror=()=>rej(new Error('Không mở được ảnh'));img.src=u;
-  });
-}
-function resetOrd(){
-  ord=null;$('#oFile').value='';$('#oBody').hidden=true;$('#oDone').hidden=true;$('#oBusy').hidden=true;
-  $('#oDrop').hidden=false;$('#eOrd').textContent='';$('#sOrd').hidden=false;$('#sOrd').disabled=true;$('#oAgain').hidden=true;
-  $('#oDebt').innerHTML='';$('#oDebt').className='';
-}
-function openOrder(){resetOrd();$('#dOrd').showModal();loadUnits();CU.rows=null;loadCust()}
-async function readOrder(file){
-  if(!file||!file.type.startsWith('image/')){$('#eOrd').textContent='Chọn file ảnh (JPG, PNG…).';return}
-  resetOrd();$('#oBusy').hidden=false;$('#oBusy').textContent='Đang đọc phiếu, vui lòng chờ vài giây…';
-  try{
-    const image=await resizeImage(file);
-    const r=await sb.functions.invoke('parse-order',{body:{image,mediaType:'image/jpeg'}});
-    if(r.error){let m=r.error.message;try{const j=await r.error.context.json();if(j.error)m=j.error}catch(e){}throw new Error(m)}
-    const d=r.data;
-    if(!d||!Array.isArray(d.lines)||!d.lines.length)throw new Error('Không thấy dòng hàng nào trên ảnh. Thử ảnh rõ hơn.');
-    const nShipO=d.lines.filter(isShip).length;if(nShipO)toast('Đã bỏ qua '+nShipO+' dòng vận chuyển.');
-    const mny=v=>v==null||v===''?'':Math.max(0,num(v));
-    ord={lines:d.lines.filter(l=>!isShip(l)).map(l=>({code:String(l.code||'').trim(),name:String(l.name||'').trim(),color:String(l.color||'').trim(),qty:Math.max(0,num(l.qty)),sq:Math.max(0,num(l.qty)),du:String(l.unit||'').trim(),su:'',f:1,uman:false,uconfirm:false,price:mny(l.price),amount:mny(l.amount),weight:mny(l.weight),itemId:'',manual:false,confirm:false})),
-      ship:d.lines.filter(isShip).reduce((a,l)=>a+num(l.amount),0),discount:Math.abs(num(d.discount)),total:mny(d.total),
-      debt:{cid:'',mode:'',manual:false,m:{exact:[],similar:[]}},debtOk:false,bad:0};
-    $('#oCust').value=d.customer||'';$('#oDate').value=d.date||'';$('#oDisc').value=ord.discount||'';$('#oTotal').value=ord.total;
-    ord.lines.forEach(l=>{const it=S.items.find(x=>nrm(x.code)===nrm(l.code));l.itemId=it?it.id:''});
-    ord.lines.forEach(pickUnit);autoCust();
-    $('#oDrop').hidden=true;$('#oBody').hidden=false;evalOrd();checkDup();
-  }catch(e){$('#eOrd').textContent='Không đọc được phiếu: '+e.message}
-  $('#oBusy').hidden=true;
-}
-/* ---- Đơn vị bán trên phiếu ảnh ---- */
-// Chọn đơn vị bán mặc định theo ĐVT đọc được trên phiếu; không khớp thì lấy đơn vị kho (và cảnh báo ở evalOrd).
-function pickUnit(l){
-  const it=S.items.find(x=>x.id===l.itemId);l.f=1;l.su=it?it.unit:(l.du||'');
-  if(it){const o=findSaleUnit(it,l.du);if(o){l.su=o.unit;l.f=o.factor}}
-  l.qty=l.sq*l.f;
-}
-function unitSel(l,i){
-  if(!l.it)return l.du?`<small>${esc(l.du)}</small>`:'';
-  return `<select class="ou" data-i="${i}" aria-label="Đơn vị bán">${saleOpts(l.it).map(o=>`<option value="${esc(o.unit)}"${sameUnit(o.unit,l.su)?' selected':''}>${esc(o.unit)}${o.base?' (đơn vị kho)':' = '+fmt(o.factor)+' '+esc(l.it.unit)}</option>`).join('')}<option value="__add">＋ Thêm quy đổi…</option></select>${l.f!==1?`<small>= ${fmt(l.qty)} ${esc(l.it.unit)} trừ kho</small>`:''}`;
-}
-async function addConv(l){
-  const it=l.it;if(!it)return false;
-  if(S.iuErr){toast('Chưa dùng được bảng quy đổi: hãy chạy supabase-update-15.sql.');return false}
-  const u=(prompt('Đơn vị bán mới cho mã '+it.code+' (VD: hộp, bộ, kg):',l.du&&!sameUnit(l.du,it.unit)?l.du:'')||'').trim();if(!u)return false;
-  const f=parseFloat(String(prompt('1 '+u+' = bao nhiêu '+it.unit+' (đơn vị kho)?','')||'').replace(',','.'));
-  if(!(f>0)){toast('Hệ số quy đổi phải lớn hơn 0.');return false}
-  const r=await sb.from('item_units').insert({item_id:it.id,unit:u,factor:f});
-  if(r.error){toast(r.error.code==='23505'?'Đơn vị này đã có ở mã này.':rpcMsg(r.error));return false}
-  await loadUnits();
-  const o=findSaleUnit(it,u);if(o){l.su=o.unit;l.f=o.factor;l.qty=l.sq*l.f;l.uman=true;l.uconfirm=false}
-  return true;
-}
-/* ---- Công nợ cho phiếu xuất từ ảnh ---- */
-let CU={rows:null,err:''};const DQ={};
+/* ---- Gán công nợ cho phiếu ảnh cũ (chỉ còn xem / gán, không tạo mới) ---- */
+let CU={rows:null,err:''};
 const GEN=new Set(['anh','chi','co','chu','ong','ba','cty','cong','ty','tnhh','xd','xay','dung','kh','khach','tp','dai','ly','shop','cua','hang','nhom','kinh']);
 const toks=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').split(/[^a-z0-9]+/).filter(t=>t.length>1);
 async function loadCust(){
@@ -1093,7 +986,6 @@ async function loadCust(){
     const r=await fetchAll(()=>sb.from('customer_balances').select('id,code,name,phone,debt').order('name'));
     if(r.error){CU.err=rpcMsg(r.error);CU.rows=[]}else{CU.err='';CU.rows=r.data.map(c=>({...c,debt:Number(c.debt)||0,phone:c.phone||''}))}
   }
-  if(ord){autoCust();drawDebt();drawSum()}
 }
 function matchCust(name){
   const k=nrm(name),rows=CU.rows||[];if(!k)return{exact:[],similar:[]};
@@ -1106,23 +998,7 @@ function matchCust(name){
   return{exact:[],similar};
 }
 // Chỉ tự chọn khi tên trên phiếu trùng đúng 1 khách. Gần giống thì chỉ gợi ý, người xuất kho phải tự chọn.
-function autoCust(){
-  if(!ord||ord.debt.manual)return;
-  const m=matchCust($('#oCust').value);ord.debt.m=m;
-  if(m.exact.length===1){ord.debt.cid=String(m.exact[0].id);ord.debt.mode='count';loadDupQ(ord.debt.cid)}
-  else{ord.debt.cid='';ord.debt.mode=''}
-}
 // Giá trị ghi nợ: tổng trên phiếu; không có thì cộng thành tiền các dòng + vận chuyển − chiết khấu.
-function debtAmt(){
-  if(!ord)return 0;if(ord.total!=='')return ord.total;
-  const got=ord.lines.filter(l=>l.amount!=='');if(!got.length)return 0;
-  return Math.max(0,got.reduce((a,l)=>a+l.amount,0)+(ord.ship||0)-ord.discount);
-}
-async function loadDupQ(cid){
-  if(DQ[cid]!==undefined)return;DQ[cid]=[];
-  const r=await sb.from('quotes').select('code,total,status').eq('customer_id',cid).in('status',['export_pending','exported']);
-  DQ[cid]=r.error?[]:r.data;if(ord&&ord.debt.cid===String(cid)){drawDebt();drawSum()}
-}
 function custOptions(D,m){
   const rows=CU.rows||[],sug=[...m.exact,...m.similar],ids=new Set(sug.map(c=>c.id));
   const opt=c=>`<option value="${c.id}"${D.mode==='count'&&String(c.id)===D.cid?' selected':''}>${esc(c.name)}${c.phone?' · '+esc(c.phone):''}${c.debt>0?' · đang nợ '+fmt(c.debt):c.debt<0?' · mình nợ khách '+fmt(-c.debt):''}</option>`;
@@ -1130,179 +1006,7 @@ function custOptions(D,m){
     +(sug.length?`<optgroup label="Gợi ý theo tên trên phiếu">${sug.map(opt).join('')}</optgroup>`:'')
     +`<optgroup label="Tất cả khách hàng">${rows.filter(c=>!ids.has(c.id)).map(opt).join('')}</optgroup>`;
 }
-function drawDebt(){
-  const box=$('#oDebt');
-  if(!ord){box.innerHTML='';box.className='';return}
-  const D=ord.debt,rows=CU.rows||[],name=$('#oCust').value.trim(),amt=debtAmt(),m=D.m||{exact:[],similar:[]};
-  const cur=D.mode==='count'?rows.find(c=>String(c.id)===D.cid):null,W=[];let ok=true;
-  if(CU.err)W.push(['bad','Không tải được danh sách khách hàng: '+esc(CU.err)]);
-  if(!D.mode){ok=false;W.push(['bad','Chưa chọn khách tính công nợ. Xuất kho từ ảnh KHÔNG tự cộng vào công nợ: hãy chọn đúng khách, hoặc chọn “Không tính công nợ” nếu khách thanh toán ngay.'])}
-  if(!name)W.push(['warn','Không đọc được tên khách từ ảnh. Nhập tên ở ô Khách hàng phía trên nếu cần, rồi chọn đúng khách.']);
-  else if(m.exact.length===1){if(!D.manual)W.push(['ok','Nhận diện: “'+esc(name)+'” trùng khách “'+esc(m.exact[0].name)+'”.'])}
-  else if(m.exact.length>1)W.push(['warn','Có '+m.exact.length+' khách trùng tên “'+esc(name)+'”: chọn đúng khách.']);
-  else if(m.similar.length)W.push(['warn','Không có khách trùng hẳn tên “'+esc(name)+'”. Gợi ý gần giống: '+m.similar.slice(0,3).map(c=>esc(c.name)).join('; ')+'. Kiểm tra kỹ trước khi chọn.']);
-  else W.push(['warn','Không tìm thấy khách “'+esc(name)+'” (ảnh có thể đọc sai chữ). Chọn khách đúng ở trên hoặc tạo khách mới.']);
-  if(D.mode==='count'){
-    if(cur&&name&&!m.exact.some(c=>c.id===cur.id)&&!m.similar.some(c=>c.id===cur.id))W.push(['warn','Khách đã chọn “'+esc(cur.name)+'” khác hẳn tên trên phiếu “'+esc(name)+'”: kiểm tra lại.']);
-    if(!(amt>0)){ok=false;W.push(['bad','Chưa có giá trị đơn để ghi nợ. Nhập “Tổng giá trị đơn hàng” (hoặc thành tiền từng dòng), hoặc chọn “Không tính công nợ”.'])}
-    else{
-      if(cur)W.push(['','Công nợ hiện tại của khách: <b>'+fmt(cur.debt)+' đ</b> → sau khi phiếu được duyệt: <b>'+fmt(cur.debt+amt)+' đ</b> (+'+fmt(amt)+' đ).']);
-      if(ord.total==='')W.push(['warn','Phiếu không có tổng giá trị: ghi nợ = cộng thành tiền các dòng'+(ord.ship?' + vận chuyển':'')+(ord.discount?' − chiết khấu':'')+' = '+fmt(amt)+' đ.']);
-      const dq=(DQ[D.cid]||[]).filter(x=>Math.abs(Number(x.total)-amt)<=1);
-      if(dq.length)W.push(['warn','Khách này có báo giá cùng giá trị '+dq.map(x=>esc(x.code)+(x.status==='exported'?' (đã xuất kho)':' (chờ xuất kho)')).join(', ')+': kiểm tra để không tính nợ hai lần.']);
-    }
-    W.push(['',isBoss()?'Phiếu được duyệt ngay nên công nợ cộng ngay khi xuất kho.':'Phiếu gửi chờ quản lý duyệt: công nợ chỉ cộng sau khi duyệt, nếu bị từ chối sẽ không tính.']);
-  }
-  if(D.mode==='skip')W.push(['warn','Phiếu này sẽ không vào công nợ của khách nào. Có thể gán lại sau ở Chờ duyệt → Đã xử lý → “Gán công nợ”.']);
-  ord.debtOk=ok;
-  const sug=[...m.exact,...m.similar];
-  box.className='dbx'+(ok?(W.some(w=>w[0]==='warn')?'':' ok'):' bad');
-  box.innerHTML=`<h4>Công nợ khách hàng</h4>
-    <div class="row"><label>Tính công nợ cho khách<select id="oDebtSel">${custOptions(D,m)}</select></label><button type="button" id="oDebtNew"${name?'':' disabled'}>＋ Tạo khách mới${name?' “'+esc(name)+'”':''}</button></div>
-    ${sug.length&&D.mode!=='count'?`<div style="margin-top:8px;font-size:13px">Gợi ý: ${sug.slice(0,4).map(c=>`<button type="button" class="sm" data-cs="${c.id}">${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</button>`).join(' ')}</div>`:''}
-    <ul>${W.map(w=>`<li class="${w[0]==='bad'?'out':w[0]==='ok'?'in':w[0]==='warn'?'warn':''}">${w[1]}</li>`).join('')}</ul>`;
-}
-function pickDebt(v){
-  const D=ord.debt;D.manual=true;
-  if(v==='skip'){D.mode='skip';D.cid=''}else if(v===''){D.mode='';D.cid=''}else{D.mode='count';D.cid=String(v);loadDupQ(v)}
-  drawDebt();drawSum();
-}
-async function newCust(){
-  const name=$('#oCust').value.trim();if(!name||!ord)return;
-  if(!confirm('Tạo khách hàng mới “'+name+'” và tính công nợ cho khách này?'))return;
-  const r=await sb.from('customers').insert({name}).select('id,code,name,phone').single();
-  if(r.error){toast('Không tạo được khách: '+rpcMsg(r.error));return}
-  const c={...r.data,debt:0,phone:r.data.phone||''};CU.rows.push(c);CU.rows.sort((a,b)=>a.name.localeCompare(b.name,'vi'));
-  const D=ord.debt;D.manual=true;D.mode='count';D.cid=String(c.id);drawDebt();drawSum();
-}
-function drawSum(){
-  if(!ord)return;const sum=$('#oSum'),bad=ord.bad;
-  if(bad){sum.className='out';sum.textContent='Còn '+bad+' dòng chưa sẵn sàng. Sửa số lượng, chọn mã đúng ở cột “Mã trong kho”, hoặc thêm mã vào kho rồi tải lại ảnh. Chưa có gì bị trừ tồn.'}
-  else if(!ord.debtOk){sum.className='out';sum.textContent='Các dòng hàng đã khớp. Còn phải xử lý phần Công nợ khách hàng bên dưới trước khi xuất kho.'}
-  else{sum.className='in';sum.textContent='Cả '+ord.lines.length+' dòng đã khớp, sẵn sàng xuất kho.'}
-  if(ord.dup){sum.className='out';sum.textContent='Phiếu này đã được xuất kho lúc '+new Date(ord.dup.created_at).toLocaleString('vi-VN')+(ord.dup.user_email?' bởi '+ord.dup.user_email:'')+'. Không thể xuất lại.'}
-  $('#sOrd').disabled=bad>0||!!ord.dup||!ord.debtOk;
-}
-function evalOrd(){
-  const need={};
-  ord.lines.forEach(l=>{if(l.itemId)need[l.itemId]=(need[l.itemId]||0)+l.qty});
-  let bad=0;
-  ord.lines.forEach(l=>{
-    const it=S.items.find(x=>x.id===l.itemId);l.it=it;
-    l.cb=!!it&&!l.manual&&!colorOk(l.color,it.fin);
-    l.ub=!!it&&!l.uman&&!!l.du&&!findSaleUnit(it,l.du);
-    if(!(l.qty>0)){l.st='err';l.msg='Số lượng không hợp lệ'}
-    else if(!it){l.st='nf';l.msg='Không tìm thấy mã này trong kho'}
-    else if(need[it.id]>it.qty){l.st='short';l.msg='Không đủ tồn (cần '+fmt(need[it.id])+', còn '+fmt(it.qty)+' '+it.unit+')'}
-    else if(l.cb&&!l.confirm){l.st='color';l.msg='Khác màu: phiếu “'+l.color+'”, kho “'+it.fin+'”'}
-    else if(l.ub&&!l.uconfirm){l.st='unit';l.msg='Khác đơn vị: phiếu “'+l.du+'”, kho tính “'+it.unit+'” và mã này chưa có quy đổi. Chọn đơn vị ở cột Số lượng (hoặc “＋ Thêm quy đổi…”), hoặc xác nhận bên dưới.'}
-    else{l.st='ok';l.msg=(l.cb||l.ub)?'Đã xác nhận':'Khớp'}
-    l.ready=l.st==='ok';
-    if(!l.ready)bad++;
-  });
-  $('#oRows').innerHTML=ord.lines.map((l,i)=>`<tr>
-    <td><b>${esc(l.code)}</b><small>${esc(l.name)}${l.color?' · '+esc(l.color):''}</small></td>
-    <td><input type="number" class="oq" min="0" step="any" value="${l.sq}" data-i="${i}" style="width:84px"> ${unitSel(l,i)}</td>
-    <td class="num"><input type="number" class="op" min="0" step="any" value="${l.price}" data-i="${i}" style="width:124px">${l.weight>0?'<small>đ/kg · '+fmt(l.weight)+' kg</small>':''}</td>
-    <td class="num"><input type="number" class="oa" min="0" step="any" value="${l.amount}" data-i="${i}" style="width:140px"></td>
-    <td><select class="om" data-i="${i}" style="max-width:240px"><option value="">— chưa chọn —</option>${S.items.map(x=>`<option value="${x.id}"${x.id===l.itemId?' selected':''}>${esc(x.code)} · ${esc(x.name)}${x.fin?' · '+esc(x.fin):''}</option>`).join('')}</select></td>
-    <td class="num">${l.it?fmt(l.it.qty)+' '+esc(l.it.unit):'—'}</td>
-    <td class="${l.ready?'in':'out'}">${esc(l.msg)}${l.cb?`<label style="flex-direction:row;gap:6px;align-items:center;color:var(--ink);margin-top:4px"><input type="checkbox" class="oc" data-i="${i}"${l.confirm?' checked':''}> Đúng mã này, vẫn xuất</label>`:''}${l.ub?`<label style="flex-direction:row;gap:6px;align-items:center;color:var(--ink);margin-top:4px"><input type="checkbox" class="ouc" data-i="${i}"${l.uconfirm?' checked':''}> Đúng, hiểu là ${esc(l.it.unit)} (đơn vị kho)</label>`:''}</td></tr>`).join('');
-  ord.bad=bad;
-  drawDebt();drawSum();
-  moneyChk();
-}
 // Đối chiếu: cộng thành tiền các dòng (+ vận chuyển − chiết khấu) với tổng ghi trên phiếu. Chỉ cảnh báo, không chặn xuất kho.
-function moneyChk(){
-  const el=$('#oChk');if(!ord)return;
-  const got=ord.lines.filter(l=>l.amount!==''),miss=ord.lines.length-got.length,sum=got.reduce((a,l)=>a+l.amount,0),exp=sum+(ord.ship||0)-ord.discount;
-  if(!got.length){el.className='';el.textContent=ord.total!==''?'Chưa có thành tiền từng dòng. Có thể nhập tay để đối chiếu với tổng phiếu.':'Phiếu không có thông tin tiền.';return}
-  const diff=ord.total===''?0:ord.total-exp,bad=miss>0||Math.abs(diff)>1;
-  el.className=bad?'out':'in';
-  el.textContent='Cộng các dòng '+fmt(sum)+(ord.ship?' + vận chuyển '+fmt(ord.ship):'')+(ord.discount?' − chiết khấu '+fmt(ord.discount):'')+' = '+fmt(exp)+' đ. '
-    +(miss?'Còn '+miss+' dòng chưa có thành tiền. ':'')
-    +(ord.total===''?'':Math.abs(diff)<=1?'Khớp tổng trên phiếu.':'Lệch '+fmt(Math.abs(diff))+' đ so với tổng trên phiếu, hãy đối chiếu lại số trên ảnh.');
-}
-function orderSig(){
-  return nrm($('#oCust').value)+'|'+nrm($('#oDate').value)+'|'+ord.lines.map(l=>nrm(l.code)+'x'+l.sq).sort().join(',');
-}
-async function checkDup(){
-  if(!ord)return;const sig=orderSig();
-  const r=await sb.from('order_exports').select('created_at,user_email').eq('sig',sig).maybeSingle();
-  if(!ord||sig!==orderSig())return;
-  ord.dup=r.data||null;evalOrd();
-}
-async function submitOrder(){
-  const b=$('#sOrd');b.disabled=true;$('#eOrd').textContent='';
-  const cust=$('#oCust').value.trim(),date=$('#oDate').value.trim();
-  const lines=ord.lines.map(l=>({item_id:l.itemId,qty:l.qty,code:l.code}));
-  const sig=orderSig();
-  const r=await sb.rpc('submit_request',{p_kind:'out',p_source:'image',p_party:cust,p_date:date,p_note:'',p_sig:sig,p_lines:lines});
-  if(r.error){
-    b.disabled=false;
-    $('#eOrd').textContent=/DUPLICATE|order_exports_sig_key|requests_sig_active|duplicate key/.test(r.error.message)
-      ?'Phiếu này đã được xuất kho trước đó (cùng khách, ngày và mặt hàng). Không trừ tồn lần nữa.'
-      :'Xuất kho thất bại, chưa trừ tồn: '+r.error.message;
-    return;
-  }
-  // Giá, công nợ, đơn vị bán lưu riêng sau khi phiếu đã tạo; lỗi ở các bước này không làm mất việc xuất kho
-  const Dd=ord.debt,cnt=Dd.mode==='count',dAmt=debtAmt(),pend=!!(r.data&&r.data.status==='pending');
-  const effTotal=ord.total!==''?ord.total:(cnt&&dAmt>0?dAmt:'');
-  let pm='';const priced=ord.lines.filter(l=>l.price!==''||l.amount!=='');
-  if(priced.length||ord.discount>0||effTotal!==''){
-    const m=await sb.rpc('save_order_pricing',{p_id:(r.data&&r.data.id)||null,p_sig:sig,p_discount:ord.discount,p_total:effTotal===''?null:effTotal,
-      p_lines:ord.lines.map(l=>({code:l.code,price:l.price===''?null:l.price,amount:l.amount===''?null:l.amount,weight:l.weight===''?null:l.weight}))});
-    if(m.error)pm='Đã xuất kho nhưng chưa lưu được giá: '+rpcMsg(m.error);
-    else if(m.data<priced.length)pm='Chỉ ghi được giá cho '+m.data+'/'+priced.length+' dòng.';
-  }
-  let dEr='';
-  {const sv=await sb.rpc('save_order_sale',{p_id:(r.data&&r.data.id)||null,p_sig:sig,p_customer_id:cnt?Number(Dd.cid):null,p_count:cnt,
-      p_lines:ord.lines.map(l=>({code:l.code,item_id:l.itemId?String(l.itemId):null,sale_qty:l.sq,sale_unit:l.su,sale_factor:l.f}))});
-   if(sv.error)dEr=rpcMsg(sv.error);
-   else if(sv.data&&sv.data.lines<ord.lines.length)pm+=(pm?' ':'')+'Chỉ ghi được đơn vị bán cho '+sv.data.lines+'/'+ord.lines.length+' dòng.'}
-  const dCust=(CU.rows||[]).find(c=>String(c.id)===Dd.cid);
-  const debtHtml=dEr?`<p class="out" style="margin:10px 0 0">Đã xuất kho nhưng CHƯA ghi được công nợ: ${esc(dEr)}. Vào Chờ duyệt → Đã xử lý → “Gán công nợ” để ghi lại.</p>`
-    :cnt?`<p class="in" style="margin:10px 0 0">Công nợ: ${pend?'sẽ cộng':'đã cộng'} <b>${fmt(dAmt)} đ</b> cho <b>${esc(dCust?dCust.name:'khách #'+Dd.cid)}</b>${pend?' sau khi quản lý duyệt phiếu':''}.</p>`
-    :'<p style="margin:10px 0 0">Không tính công nợ cho phiếu này.</p>';
-  const money=ord.total!==''?' Tổng giá trị đơn: <b>'+fmt(ord.total)+' đ</b>'+(ord.discount?' (chiết khấu '+fmt(ord.discount)+' đ)':'')+'.':'';
-  const ids=ord.lines.map(l=>l.itemId);
-  await load();
-  const lowItems=S.items.filter(x=>ids.includes(x.id)&&low(x)),outItems=S.items.filter(x=>ids.includes(x.id)&&isOut(x));
-  $('#oBody').hidden=true;$('#sOrd').hidden=true;$('#oAgain').hidden=false;
-  $('#oDone').hidden=false;
-  $('#oDone').innerHTML=`<div class="okbox">${r.data&&r.data.status==='pending'?'<b class="in">Đã gửi phiếu chờ duyệt.</b> Tồn kho chỉ trừ khi quản lý duyệt. Phiếu xuất':'<b class="in">Xuất hàng thành công.</b> Đã trừ tồn '+ord.lines.length+' mặt hàng'}${cust?' cho '+esc(cust):''}${date?' (phiếu '+esc(date)+')':''}.${money} Chi tiết xem ở tab Lịch sử.</div>`
-    +debtHtml
-    +(pm?`<p class="out" style="margin:10px 0 0">${esc(pm)}</p>`:'')
-    +(outItems.length?`<p class="out" style="margin:10px 0 0">Hết hàng sau khi xuất: ${outItems.map(x=>esc(x.code)).join(', ')}</p>`:'')
-    +(lowItems.length?`<p class="out" style="margin:10px 0 0">Sắp hết hàng sau khi xuất: ${lowItems.map(x=>esc(x.code)+' (còn '+fmt(x.qty)+' '+esc(x.unit)+')').join(', ')}</p>`:'');
-}
-$('#ord').onclick=openOrder;$('#cOrd').onclick=()=>$('#dOrd').close();$('#oAgain').onclick=resetOrd;$('#sOrd').onclick=submitOrder;
-$('#oFile').onchange=e=>readOrder(e.target.files[0]);
-$('#oDisc').oninput=$('#oTotal').oninput=()=>{if(!ord)return;ord.discount=Math.max(0,num($('#oDisc').value));ord.total=$('#oTotal').value===''?'':Math.max(0,num($('#oTotal').value));moneyChk();drawDebt();drawSum()};
-const dz=$('#oDrop');
-dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');
-dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');readOrder(e.dataTransfer.files[0])};
-document.addEventListener('paste',e=>{
-  if(!$('#dOrd').open||!e.clipboardData)return;
-  const f=[...e.clipboardData.files].find(x=>x.type.startsWith('image/'));if(f)readOrder(f);
-});
-$('#oRows').onchange=async e=>{
-  const t=e.target,i=+t.dataset.i;if(isNaN(i)||!ord)return;const l=ord.lines[i];
-  if(t.classList.contains('oq')){l.sq=Math.max(0,num(t.value));l.qty=l.sq*l.f}
-  else if(t.classList.contains('ou')){
-    if(t.value==='__add'){await addConv(l)}
-    else{const o=findSaleUnit(l.it,t.value);if(o){l.su=o.unit;l.f=o.factor;l.qty=l.sq*l.f;l.uman=true;l.uconfirm=false}}
-  }
-  else if(t.classList.contains('om')){l.itemId=t.value;l.manual=!!t.value;l.confirm=false;l.uman=false;l.uconfirm=false;pickUnit(l)}
-  else if(t.classList.contains('oc'))l.confirm=t.checked;
-  else if(t.classList.contains('ouc'))l.uconfirm=t.checked;
-  else if(t.classList.contains('op'))l.price=t.value===''?'':Math.max(0,num(t.value));
-  else if(t.classList.contains('oa'))l.amount=t.value===''?'':Math.max(0,num(t.value));
-  evalOrd();checkDup();
-};
-$('#oDebt').onchange=e=>{if(e.target.id==='oDebtSel'&&ord)pickDebt(e.target.value)};
-$('#oDebt').onclick=e=>{const b=e.target.closest('button');if(!b||!ord)return;if(b.dataset.cs)pickDebt(b.dataset.cs);else if(b.id==='oDebtNew')newCust()};
-$('#oCust').onchange=$('#oDate').onchange=()=>{if(ord){autoCust();drawDebt();drawSum();checkDup()}};
 /* =================== TIỆN ÍCH CHUNG (tính năng mới) =================== */
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true},4200)}
 function rpcMsg(e){const m=(e&&e.message)||'Lỗi không xác định';
@@ -1767,19 +1471,22 @@ async function loadDash(){
 $('#fPer').onclick=e=>{const b=e.target.closest('button[data-u]');if(!b)return;DB.unit=b.dataset.u;document.querySelectorAll('#fPer button').forEach(x=>x.classList.toggle('on',x===b));loadDash()};
 $('#fMet').onchange=e=>{DB.met=e.target.value;loadDash()};
 $('#tMode').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b)return;DB.tmode=b.dataset.m;document.querySelectorAll('#tMode button').forEach(x=>x.classList.toggle('on',x===b));drawType()};
+/* Nhôm thanh quy ra kg / tấn, hàng khác giữ số lượng */
+const kgTxt=k=>k>=1000?fmt(Math.round(k/10)/100)+' tấn':fmt(Math.round(k))+' kg';
+const mixQty=(kg,q,u)=>[kg>0?kgTxt(kg):'',q>0?fmt(q)+(u?' '+u:' hàng khác'):''].filter(Boolean).join(' + ')||'0';
 let TC=[];
 async function loadTC(){
   const r=await sb.rpc('dashboard_top_customers',{p_days:+$('#tcDays').value,p_limit:10,p_metric:$('#tcMet').value});
-  if(r.error){$('#tcRows').innerHTML=`<tr><td colspan="4" class="empty out">${/dashboard_top_customers|schema cache/.test(r.error.message)?'Chưa cài thống kê khách hàng. Hãy chạy file supabase-update-4.sql.':esc(rpcMsg(r.error))}</td></tr>`;return}
+  if(r.error){$('#tcRows').innerHTML=`<tr><td colspan="4" class="empty out">${/dashboard_top_customers|schema cache/.test(r.error.message)?'Chưa cài thống kê khách hàng. Hãy chạy file supabase-update-24.sql.':esc(rpcMsg(r.error))}</td></tr>`;return}
   TC=r.data;
-  $('#tcRows').innerHTML=TC.length?TC.map((c,i)=>`<tr class="tcr" data-c="${i}" style="cursor:pointer"><td><b>${i+1}. ${esc(c.cust)}</b></td><td class="num">${fmt(c.n_orders)}</td><td class="num">${fmt(c.out_qty)}</td><td class="num">${c.out_value?fmt(c.out_value):'—'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Chưa có đơn xuất nào có tên khách hàng trong khoảng này.</td></tr>';
+  $('#tcRows').innerHTML=TC.length?TC.map((c,i)=>`<tr class="tcr" data-c="${i}" style="cursor:pointer"><td><b>${i+1}. ${esc(c.cust)}</b></td><td class="num">${fmt(c.n_orders)}</td><td class="num">${esc(mixQty(+c.out_kg,+c.out_qty))}</td><td class="num">${c.out_value?fmt(c.out_value):'—'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Chưa có đơn xuất nào của khách hàng trong khoảng này.</td></tr>';
 }
 $('#tcRows').onclick=async e=>{
   const tr=e.target.closest('tr.tcr');if(!tr)return;
   const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('tcd')){nx.remove();return}
   const c=TC[+tr.dataset.c],d=document.createElement('tr');d.className='tcd';d.innerHTML='<td colspan="4" class="empty">Đang tải…</td>';tr.after(d);
   const m=$('#tcMet').value,r=await sb.rpc('dashboard_customer_items',{p_cust:c.cust,p_days:+$('#tcDays').value,p_limit:8,p_metric:m==='value'||m==='qty'?m:'lines'});
-  d.innerHTML=r.error?`<td colspan="4" class="empty out">${esc(rpcMsg(r.error))}</td>`:`<td colspan="4" style="padding:8px 18px 12px;background:#f7f8fa">${r.data.map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span><b>${esc(x.code)}</b> · ${esc(x.name)}</span><span>${fmt(x.out_qty)} ${esc(x.unit)}${x.out_value?' · '+fmt(x.out_value)+' đ':''}</span></div>`).join('')||'Không có dữ liệu.'}</td>`;
+  d.innerHTML=r.error?`<td colspan="4" class="empty out">${esc(rpcMsg(r.error))}</td>`:`<td colspan="4" style="padding:8px 18px 12px;background:#f7f8fa">${r.data.map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span><b>${esc(x.code)}</b> · ${esc(x.name)}</span><span>${+x.out_kg>0?kgTxt(+x.out_kg):fmt(x.out_qty)+' '+esc(x.unit)}${x.out_value?' · '+fmt(x.out_value)+' đ':''}</span></div>`).join('')||'Không có dữ liệu.'}</td>`;
 };
 $('#tcDays').onchange=loadTC;$('#tcMet').onchange=loadTC;
 $('#tpDays').onchange=loadDash;$('#tpMet').onchange=loadDash;$('#dzDays').onchange=drawDead;$('#dRefresh').onclick=load;
@@ -1795,10 +1502,11 @@ const RPT={
   in:{label:'Hàng nhập vào',sub:'Hàng đã nhập kho (không gồm hàng khách trả lại), gộp theo mã hàng.',src:'stock',typ:'in',sql:18,val:false,n:'Phiếu',nlab:'SỐ PHIẾU NHẬP',plab:'SỐ NHÀ CUNG CẤP',who:'Người nhập',party:'Nhà cung cấp',b:['code','cust','sys','month'],f:['from','to','sys','codes','type','fin','cust','user']},
   ret:{label:'Hàng hoàn tồn',sub:'Hàng trở lại tồn kho do khách trả (phiếu hoàn kho) hoặc đơn xuất bị hủy, gộp theo mã hàng.',src:'stock',typ:'return',sql:18,val:true,n:'Lần',vlab:'GIÁ TRỊ HOÀN (ĐỒNG)',nlab:'SỐ LẦN HOÀN',plab:'SỐ KHÁCH',who:'Người thao tác',party:'Khách hàng',b:['code','cust','sys','month'],f:['from','to','sys','codes','type','fin','cust','user']}
 };
+$('#rpBrk').onclick=e=>{const b=e.target.closest('button[data-b]');if(b){RP.brk=b.dataset.b;rpDraw()}};
 const RP={type:'sold',sales:null,stock:null,f:{codes:[],cust:[],mode:'order'}};
 const NOCUST='(chưa xác định khách)',NOSUP='(không ghi nhà cung cấp)';
 const rpSum=(a,k)=>a.reduce((n,r)=>n+(r[k]||0),0);
-const rpQty=a=>{const m={};a.forEach(r=>{const u=r.unit||'';m[u]=(m[u]||0)+r.qty});return Object.entries(m).filter(e=>e[1]).map(([u,n])=>fmt(n)+' '+u).join(' · ')||'0'};
+const rpQty=a=>{const m={};let kg=0;a.forEach(r=>{if(r.kg){kg+=r.kg;return}const u=r.unit||'';m[u]=(m[u]||0)+r.qty});return[kg?kgTxt(kg):'',...Object.entries(m).filter(e=>e[1]).map(([u,n])=>fmt(n)+' '+u)].filter(Boolean).join(' · ')||'0'};
 const rpOrdN=rows=>new Set(rows.filter(r=>!r.ret).map(r=>r.grp)).size;
 const rpVal=ls=>ls.some(x=>x.hasP)?fmt(rpSum(ls,'amt')):'—';
 /* Dòng của loại báo cáo đang chọn; null nếu nguồn chưa tải / chưa cài */
@@ -1808,7 +1516,7 @@ async function loadRpt(){
   const byCode=new Map(S.items.map(i=>[nrm(i.code),i]));
   const map=(x,st)=>{const it=(x.item_id!=null&&itemById(x.item_id))||byCode.get(nrm(x.code));
     return{t:x.created_at,grp:x.grp,src:x.src,ref:x.ref,typ:x.typ,ret:!st&&x.src==='return',cust:String(x.cust??x.party??'').trim()||(st&&x.typ==='in'?NOSUP:NOCUST),user:x.user_email||'',code:x.code,name:x.name||(it&&it.name)||'',
-      sys:it?(sysOf(it)||'(không có hệ)'):'(mã ngoài kho)',type:it?it.type:'',fin:(it&&it.fin)||'',qty:Number(x.qty)||0,unit:it?it.unit:'',amt:Number(x.value)||0,hasP:x.value!=null}};
+      sys:it?(sysOf(it)||'(không có hệ)'):'(mã ngoài kho)',type:it?it.type:'',fin:(it&&it.fin)||'',qty:Number(x.qty)||0,unit:it?it.unit:'',kg:it&&+it.weight_kg>0?(Number(x.qty)||0)*+it.weight_kg:0,amt:Number(x.value)||0,hasP:x.value!=null}};
   const ld=async(v,st)=>{const r=await fetchAll(()=>sb.from(v).select('*').order('created_at',{ascending:false}).order('grp').order('code').order('qty').order('id'));return r.error?{err:r.error}:{rows:r.data.map(x=>map(x,st))}};
   [RP.sales,RP.stock]=await Promise.all([ld('report_sales',false),ld('report_stock',true)]);
   rpDraw();
@@ -1826,7 +1534,7 @@ function rpTable(title,head,nHead,rows,key,o){
   g.sort(o.chrono?(a,b)=>b.k.localeCompare(a.k):(a,b)=>b.v-a.v||b.ls.length-a.ls.length);
   const sh=g.slice(0,top),rest=g.slice(top).flatMap(x=>x.ls);
   const row=(k,ls)=>{const v=rpSum(ls,'amt');return`<tr><td>${k}</td><td class="num">${rpOrdN(ls)}</td><td class="num">${esc(rpQty(ls))}</td>${val?`<td class="num">${rpVal(ls)}</td><td class="num">${tot>0&&v?Math.round(v/tot*100)+'%':''}</td>`:''}</tr>`};
-  return`<div class="card tablecard"><div class="card-head"><h3>${title}</h3></div><div class="wrap"><table><thead><tr><th>${head}</th><th class="num">${nHead}</th><th class="num">Số lượng</th>${val?'<th class="num">Giá trị (đ)</th><th class="num">%</th>':''}</tr></thead><tbody>${sh.map(x=>row(esc(lab(x.k)),x.ls)).join('')||`<tr><td colspan="${cols}" class="empty">Không có dữ liệu</td></tr>`}${rest.length?row('Còn '+(g.length-top)+' mục khác',rest):''}</tbody><tfoot><tr><th>Tổng</th><th class="num">${rpOrdN(rows)}</th><th class="num">${esc(rpQty(rows))}</th>${val?`<th class="num">${fmt(tot)}</th><th></th>`:''}</tr></tfoot></table></div></div>`}
+  return`<div class="wrap"><table><thead><tr><th>${head}</th><th class="num">${nHead}</th><th class="num">Khối lượng / SL</th>${val?'<th class="num">Giá trị (đ)</th><th class="num">%</th>':''}</tr></thead><tbody>${sh.map(x=>row(esc(lab(x.k)),x.ls)).join('')||`<tr><td colspan="${cols}" class="empty">Không có dữ liệu</td></tr>`}${rest.length?row('Còn '+(g.length-top)+' mục khác',rest):''}</tbody><tfoot><tr><th>Tổng</th><th class="num">${rpOrdN(rows)}</th><th class="num">${esc(rpQty(rows))}</th>${val?`<th class="num">${fmt(tot)}</th><th></th>`:''}</tr></tfoot></table></div>`}
 const rpMonth=r=>{const d=new Date(r.t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 function rpDraw(){
   const T=RPT[RP.type],d=RP[T.src];
@@ -1841,14 +1549,15 @@ function rpDraw(){
   const k=(l,v,sm)=>`<div class="card stat"><div class="st-top"><span class="lab">${l}</span></div><b>${v}</b><small>${sm||''}</small></div>`,nCode=new Set(out.map(r=>nrm(r.code))).size,nParty=new Set(out.map(r=>nrm(r.cust))).size;
   $('#rpKpi').innerHTML=(val?k(T.vlab,fmt(tot),[ret.length?'Đã trừ hoàn kho '+fmt(-rpSum(ret,'amt'))+' đ':'',miss?miss+' dòng chưa xác định được giá':''].filter(Boolean).join(' · ')||'Theo giá báo giá / phiếu'):'')
     +k(T.nlab,fmt(nOrd),val&&nOrd?'Trung bình '+fmt(Math.round(tot/nOrd))+' đ / '+T.n.toLowerCase():'')
-    +k('SỐ LƯỢNG',esc(rpQty(rows)),val?'Từ '+fmt(nCode)+' mã hàng':'')
+    +k('KHỐI LƯỢNG / SỐ LƯỢNG',esc(rpQty(rows)),val?'Từ '+fmt(nCode)+' mã hàng':'')
     +k(val?T.plab:'SỐ MÃ HÀNG',fmt(val?nParty:nCode),val?'Trong bộ lọc':'Trong bộ lọc')
     +(val?'':k(T.plab,fmt(nParty),'Trong bộ lọc'));
   const B={code:()=>rpTable('Theo mã hàng','Mã hàng',T.n,rows,r=>r.code+' · '+r.name,{top:10,val}),
     cust:()=>rpTable('Theo '+T.party.toLowerCase(),T.party,T.n,rows,r=>r.cust,{top:10,val}),
     sys:()=>rpTable('Theo hệ nhôm','Hệ',T.n,rows,r=>r.sys,{val}),
     month:()=>rpTable('Theo tháng','Tháng',T.n,rows,rpMonth,{chrono:true,top:12,val,lab:k=>'Tháng '+k.slice(5)+'/'+k.slice(0,4)})};
-  $('#rpBrk').innerHTML=T.b.map(x=>B[x]()).join('');
+  const bk=T.b.includes(RP.brk)?RP.brk:T.b[0],BL={code:'Theo mã hàng',cust:'Theo '+T.party.toLowerCase(),sys:'Theo hệ nhôm',month:'Theo tháng'};
+  $('#rpBrk').innerHTML=`<div class="card tablecard"><div class="card-head"><div class="seg">${T.b.map(x=>`<button data-b="${x}" class="${x===bk?'on':''}">${BL[x]}</button>`).join('')}</div></div>${B[bk]()}</div>`;
   $('#rpTitle').textContent=T.label+(isC?(line?' · chi tiết':' · theo đơn'):' · theo mã hàng');
   const tr=(a,n)=>a.slice(0,CAP).join('')||`<tr><td class="empty" colspan="${n}">Không có dữ liệu khớp bộ lọc.</td></tr>`,sg=x=>x<0?'out':'';let html,n,unit,head,foot;
   const tfoot=(c,rest)=>`<tr><th colspan="${c}">Tổng cộng</th>${rest}</tr>`;
@@ -1862,7 +1571,7 @@ function rpDraw(){
     foot=tfoot(3,`<th class="num">${rows.length}</th><th class="num">${esc(rpQty(rows))}</th><th class="num">${fmt(tot)}</th>`)}
   else{const o=[...rows].sort((a,b)=>a.cust.localeCompare(b.cust,'vi')||new Date(b.t)-new Date(a.t));n=o.length;unit=' dòng';
     head='<tr><th>Ngày</th><th>Khách hàng</th><th>Mã / Tên</th><th>Hệ</th><th class="num">Số lượng</th><th class="num">Giá trị (đ)</th></tr>';
-    html=tr(o.map(r=>`<tr><td>${esc(dateVi(r.t))}</td><td>${esc(r.cust)}</td><td><b>${esc(r.code)}</b><small>${esc(r.name)}${r.fin?' · '+esc(r.fin):''}${r.ret?' · hoàn kho':''}</small></td><td>${esc(r.sys)}</td><td class="num">${fmt(r.qty)} ${esc(r.unit)}</td><td class="num ${sg(r.amt)}">${r.hasP?fmt(r.amt):'—'}</td></tr>`),6);
+    html=tr(o.map(r=>`<tr><td>${esc(dateVi(r.t))}</td><td>${esc(r.cust)}</td><td><b>${esc(r.code)}</b><small>${esc(r.name)}${r.fin?' · '+esc(r.fin):''}${r.ret?' · hoàn kho':''}</small></td><td>${esc(r.sys)}</td><td class="num">${esc(rpQty([r]))}</td><td class="num ${sg(r.amt)}">${r.hasP?fmt(r.amt):'—'}</td></tr>`),6);
     foot=tfoot(4,`<th class="num">${esc(rpQty(rows))}</th><th class="num">${fmt(tot)}</th>`)}
   $('#rpHead').innerHTML=head;$('#rpBody').innerHTML=html;$('#rpFoot').innerHTML=n?foot:'';
   $('#rpInfo').textContent=fmt(n)+unit+(n>CAP?' · chỉ hiện '+CAP+' dòng đầu, thu hẹp bộ lọc để xem đủ (dòng Tổng cộng vẫn tính đủ)':'');
@@ -1994,70 +1703,6 @@ $('#usrRows').onchange=async e=>{const t=e.target;if(!t.dataset.u)return;
   const r=await sb.rpc('set_user_role',{p_user:t.dataset.u,p_role:t.value});
   if(r.error){toast(rpcMsg(r.error));loadUsr();return}toast('Đã đổi vai trò.')};
 
-/* ---- Nhập kho từ ảnh ---- */
-const isShip=l=>/^(vc|htvc)$/.test(nrm(l.code))||/^(vanchuyen|hotrovanchuyen|phivanchuyen|cuoc|htvc)/.test(nrm(l.name));
-let inn=null;
-function resetIn(){inn=null;$('#nFile').value='';$('#nBody').hidden=true;$('#nBusy').hidden=true;$('#nDrop').hidden=false;$('#eIn').textContent='';$('#sIn').disabled=true}
-function openIn(){resetIn();$('#nSupList').innerHTML=(S.sup||[]).map(x=>`<option value="${esc(x.name)}">`).join('');$('#dIn').showModal()}
-async function readIn(file){
-  if(!file||!file.type.startsWith('image/')){$('#eIn').textContent='Chọn file ảnh (JPG, PNG…).';return}
-  resetIn();$('#nBusy').hidden=false;$('#nBusy').textContent='Đang đọc phiếu, vui lòng chờ vài giây…';
-  try{
-    const image=await resizeImage(file);
-    const r=await sb.functions.invoke('parse-order',{body:{image,mediaType:'image/jpeg',mode:'receipt'}});
-    if(r.error){let m=r.error.message;try{const j=await r.error.context.json();if(j.error)m=j.error}catch(e){}throw new Error(m)}
-    const d=r.data;
-    if(!d||!Array.isArray(d.lines)||!d.lines.length)throw new Error('Không thấy dòng hàng nào trên ảnh. Thử ảnh rõ hơn.');
-    const nShip=d.lines.filter(isShip).length;
-    inn=d.lines.filter(l=>String(l.code||'').trim()&&!isShip(l)).map(l=>{const it=itemByCode(l.code);
-      return{code:String(l.code).trim(),name:String(l.name||'').trim(),color:String(l.color||'').trim(),unit:String(l.unit||'').trim().toLowerCase(),price:num(l.price),qty:Math.max(0,num(l.qty)),itemId:it?sid(it.id):'',confirm:false}});
-    if(!inn.length)throw new Error('Không đọc được mã hàng nào trên phiếu.');
-    if(nShip)toast('Đã bỏ qua '+nShip+' dòng vận chuyển.');
-    $('#nDate').value=d.date||'';$('#nSup').value='';
-    $('#nDrop').hidden=true;$('#nBody').hidden=false;evalIn();
-  }catch(e){$('#eIn').textContent='Không đọc được phiếu: '+e.message}
-  $('#nBusy').hidden=true;
-}
-function evalIn(){
-  let bad=0,nNew=0;
-  inn.forEach(l=>{const it=l.itemId?itemById(l.itemId):null;l.it=it;
-    if(!(l.qty>0)){l.st='err';l.msg='Số lượng không hợp lệ'}
-    else if(it&&!l.confirm&&!colorOk(l.color,it.fin)){l.st='color';l.msg='Khác màu: phiếu “'+l.color+'”, kho “'+it.fin+'”'}
-    else if(it){l.st='ok';l.msg='Khớp mã, cộng vào tồn'}
-    else{l.st='new';l.msg='Mã mới, sẽ tạo vật tư khi duyệt';nNew++}
-    l.ready=l.st==='ok'||l.st==='new';if(!l.ready)bad++});
-  $('#nRows').innerHTML=inn.map((l,i)=>`<tr><td><b>${esc(l.code)}</b><small>${esc(l.name)}${l.color?' · '+esc(l.color):''}</small></td>
-    <td><input type="number" class="iq" min="0" step="any" value="${l.qty}" data-i="${i}" style="width:84px"> ${esc(l.unit)}</td>
-    <td><select class="im" data-i="${i}" style="max-width:240px"><option value="">— Tạo mã mới —</option>${S.items.map(x=>`<option value="${esc(x.id)}"${sid(x.id)===l.itemId?' selected':''}>${esc(x.code)} · ${esc(x.name)}${x.fin?' · '+esc(x.fin):''}</option>`).join('')}</select></td>
-    <td class="num">${l.it?fmt(l.it.qty)+' '+esc(l.it.unit):'—'}</td>
-    <td class="${l.ready?'in':'out'}">${esc(l.msg)}${l.st==='color'?`<label style="flex-direction:row;gap:6px;align-items:center;color:var(--ink);margin-top:4px"><input type="checkbox" class="ic" data-i="${i}"> Đúng mã này, vẫn nhập</label>`:''}</td></tr>`).join('');
-  const sum=$('#nSum');
-  if(bad){sum.className='out';sum.textContent='Còn '+bad+' dòng chưa sẵn sàng. Sửa số lượng hoặc chọn mã đúng ở cột “Mã trong kho”.'}
-  else{sum.className='in';sum.textContent=inn.length+' dòng sẵn sàng'+(nNew?', trong đó '+nNew+' mã mới sẽ được tạo':'')+'.'}
-  $('#sIn').disabled=bad>0;
-  $('#sIn').textContent=isBoss()?'Nhập kho':'Gửi phiếu nhập';
-}
-async function submitIn(){
-  const b=$('#sIn');b.disabled=true;$('#eIn').textContent='';
-  const sup=$('#nSup').value.trim(),date=$('#nDate').value.trim();
-  const lines=inn.map(l=>{const it=l.itemId?itemById(l.itemId):null;
-    return{item_id:l.itemId,code:it?it.code:l.code,name:it?it.name:l.name,unit:it?it.unit:(l.unit||'cây'),color:l.color,qty:l.qty,price:l.price,
-      new_type:/^(thanh|cây)$/.test(l.unit)?'Thanh định hình':'Phụ kiện'}});
-  const sig=date?'in|'+nrm(sup)+'|'+nrm(date)+'|'+inn.map(l=>nrm(l.code)+'x'+l.qty).sort().join(','):null;
-  const note='Nhập kho'+(sup?': '+sup:'')+(date?' - phiếu '+date:'');
-  const r=await sb.rpc('submit_request',{p_kind:'in',p_source:'image',p_party:sup,p_date:date,p_note:note,p_sig:sig,p_lines:lines});
-  if(r.error){b.disabled=false;$('#eIn').textContent=/requests_sig_active|duplicate key/.test(r.error.message)?'Phiếu nhập này đã được gửi trước đó (cùng nhà cung cấp, ngày và mặt hàng).':rpcMsg(r.error);return}
-  $('#dIn').close();await load();toast(reqMsg(r.data));
-}
-$('#inImg').onclick=openIn;$('#cIn').onclick=()=>$('#dIn').close();$('#sIn').onclick=submitIn;$('#nFile').onchange=e=>readIn(e.target.files[0]);
-const nz=$('#nDrop');nz.ondragover=e=>{e.preventDefault();nz.classList.add('on')};nz.ondragleave=()=>nz.classList.remove('on');
-nz.ondrop=e=>{e.preventDefault();nz.classList.remove('on');readIn(e.dataTransfer.files[0])};
-document.addEventListener('paste',e=>{if(!$('#dIn').open||!e.clipboardData)return;const f=[...e.clipboardData.files].find(x=>x.type.startsWith('image/'));if(f)readIn(f)});
-$('#nRows').onchange=e=>{const t=e.target,i=+t.dataset.i;if(isNaN(i)||!inn)return;const l=inn[i];
-  if(t.classList.contains('iq'))l.qty=Math.max(0,num(t.value));
-  else if(t.classList.contains('im')){l.itemId=t.value;l.confirm=false}
-  else if(t.classList.contains('ic'))l.confirm=t.checked;
-  evalIn()};
 let signedIn=null;
 function showApp(on){
   if(signedIn===on)return;signedIn=on;

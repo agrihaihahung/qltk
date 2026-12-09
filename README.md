@@ -47,18 +47,5 @@ Mở thư mục bằng máy chủ web (ví dụ VS Code Live Server) hoặc tri�
 - Nút **Chọn khách hàng đã lưu** mở popup có ô tìm kiếm theo tên, mã, điện thoại, người liên hệ hoặc địa chỉ.
 - Chọn khách hàng sẽ tự điền các trường thông tin trên báo giá. Nút **Nhập khách hàng mới** đóng popup và cho phép nhập thủ công.
 
-## Lưu báo giá lên Google Drive
-Nút **Lưu vào Drive** cần một Google Apps Script Web App để lưu PDF và JSON vào Drive. Source có sẵn `drive-save.gs`.
-
-1. Mở [script.google.com](https://script.google.com), tạo project mới và dán toàn bộ nội dung `drive-save.gs` vào `Code.gs`.
-2. Trong **Project Settings > Script Properties**, thêm `SAVE_TOKEN` với một chuỗi bí mật dài, khó đoán. Thêm `DRIVE_FOLDER_ID` với ID thư mục Drive muốn lưu (tùy chọn; nếu không cấu hình, file được lưu ở My Drive gốc của tài khoản triển khai).
-3. Chọn **Deploy > New deployment > Web app**; Execute as: **Me**; Who has access: chọn mức phù hợp với chính sách tài khoản (thường là **Anyone** để ứng dụng web có thể gửi yêu cầu).
-4. Cấp quyền truy cập Drive khi Google yêu cầu và triển khai. Sao chép URL Web App kết thúc bằng `/exec`.
-5. Trong ứng dụng, bấm **Lưu vào Drive** và dán URL `/exec` lần đầu. URL được lưu trong localStorage của trình duyệt.
-6. Lần đầu bấm nút, nhập URL `/exec` và giá trị `SAVE_TOKEN`; ứng dụng lưu hai giá trị trong localStorage của trình duyệt. Mỗi lần lưu sẽ tạo một file PDF và một file JSON mang mã báo giá trong thư mục Drive đã cấu hình. Nếu đổi token, xóa khóa `haihahung_drive_save_token` trong localStorage hoặc xóa dữ liệu trang để nhập lại.
-
-**Bảo mật:** Web App cần quyền tạo file trong Drive. Hãy đặt `SAVE_TOKEN` và chỉ chia sẻ URL Web App cùng token với người dùng đáng tin cậy và tuân thủ chính sách Google Workspace của doanh nghiệp. Nếu chính sách không cho phép truy cập `Anyone`, cần triển khai cơ chế xác thực phù hợp trước khi sử dụng thực tế.
-
-
 ## Đăng nhập bảo mật
 Hướng dẫn triển khai tài khoản nội bộ bằng Cloudflare Pages Functions: xem `SECURE_LOGIN_SETUP.md`. Không đặt mật khẩu trong JSON công khai.

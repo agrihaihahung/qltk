@@ -7,7 +7,7 @@
   const today = new Date();
   const pad = n => String(n).padStart(2, '0');
   const dateString = d => `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
-  const state = { aluminum: [], accessories: [], catalog: [], accessoryCatalog: [], mode: 'aluminum', toastTimer: null, catalogLoaded: false, aluminumPriceEditEnabled: false, customers: [], systemFilterValue: '', multiSelectKeys: new Set() };
+  const state = { aluminum: [], accessories: [], catalog: [], accessoryCatalog: [], mode: 'aluminum', toastTimer: null, catalogLoaded: false, aluminumPriceEditEnabled: false, aluminumLenEditEnabled: false, customers: [], systemFilterValue: '', multiSelectKeys: new Set() };
   const sampleAluminum = [
     { code: 'KW-55S-001', name: 'Thanh khung bao Kenwin 55s', color: 'Ghi sần', spec: '1.4 mm · 6.0 m', qty: 30, unit: 'Thanh', price: 285000 },
     { code: 'KW-55S-012', name: 'Thanh cánh cửa Kenwin 55s', color: 'Ghi sần', spec: '1.4 mm · 6.0 m', qty: 24, unit: 'Thanh', price: 312000 }
@@ -24,12 +24,14 @@
     state.accessories = [];
     renderRows(); calculate(); bindEvents(); restoreDraft(); loadCatalog(); loadCustomers();
   }
+  const BAR_LEN = 6; // chiều dài chuẩn (m) của thanh nhôm trong danh mục; kg/thanh trong danh mục ứng với chiều dài này
   function uid() { return Math.random().toString(36).slice(2, 10); }
   function renderRows() {
     $('#aluminumRows').innerHTML = state.aluminum.map((item, i) => `<tr data-id="${item.id}" data-kind="aluminum">
       <td>${i+1}</td><td><span class="product-name">${escapeHtml(item.name || 'Sản phẩm nhôm')}</span><span class="product-code"><span class="code-tag">${escapeHtml(item.code || 'CHƯA CÓ MÃ')}</span></span></td>
       <td><input class="cell-input color-input" data-field="color" aria-label="Màu sắc" value="${escapeHtml(item.color)}" /></td>
       <td><input class="cell-input spec-input" data-field="spec" aria-label="Quy cách" value="${escapeHtml(item.spec)}" /></td>
+      <td class="len-col align-right"><input class="cell-input qty-input" data-field="len" type="number" min="0" step="0.01" aria-label="Chiều dài thanh (m)" value="${Number(item.len)||BAR_LEN}" title="Chuẩn ${BAR_LEN} m; đổi chiều dài thì trọng lượng và thành tiền đổi theo" /></td>
       <td class="align-right"><input class="cell-input qty-input" data-field="qty" type="number" min="0" step="any" aria-label="Số lượng" value="${Number(item.qty)||0}" /></td>
       <td><span class="unit-cell">${escapeHtml(item.unit || 'Thanh')}</span></td>
       <td class="align-right"><input class="cell-input price-input" data-field="price" type="number" min="0" step="100" aria-label="Đơn giá nhôm (VND/kg)" value="${Number(item.price)||0}" ${state.aluminumPriceEditEnabled ? '' : 'readonly'} title="${state.aluminumPriceEditEnabled ? 'Đang bật chỉnh sửa đơn giá nhôm' : 'Đơn giá đang khóa; bật Sửa đơn giá khi cần thay đổi'}" /></td>
@@ -45,11 +47,25 @@
     $('#lineCount').textContent = state.aluminum.length + ($('#includeAccessories').checked ? state.accessories.length : 0);
     applyProductFilter();
   }
+  // kg/thanh = kg chuẩn × chiều dài / chiều dài chuẩn. Giữ kg chuẩn ở w0 để đổi qua lại không sai số.
+  function applyLen(item, tr) {
+    if (!item.w0) { item.w0 = Number(item.weight) || 0; item.len0 = item.len0 || BAR_LEN; }
+    if (!item.len) item.len = item.len0;
+    const w = Math.round(item.w0 * item.len / item.len0 * 10000) / 10000;
+    if (w !== Number(item.weight) || item.lenSeen !== item.len) {
+      item.weight = w; item.lenSeen = item.len;
+      if (item.w0) {
+        item.spec = `${formatWeight(w)} kg/thanh` + (item.len !== item.len0 ? ` · dài ${item.len} m` : '');
+        const sp = tr.querySelector('[data-field="spec"]'); if (sp) sp.value = item.spec;
+      }
+    }
+  }
   function readTable(kind) {
     const arr = kind === 'aluminum' ? state.aluminum : state.accessories;
     $$(`tr[data-kind="${kind}"]`).forEach(tr => {
       const item = arr.find(x => x.id === tr.dataset.id); if (!item) return;
       $$('[data-field]', tr).forEach(input => { const key = input.dataset.field; item[key] = input.type === 'number' ? Math.max(0, Number(input.value)||0) : input.value; });
+      if (kind === 'aluminum') applyLen(item, tr);
       const total = tr.querySelector('[data-total]'); if (total) total.textContent = money(kind === 'aluminum' ? item.qty * (Number(item.weight)||0) * item.price : item.qty * item.price * (1-Math.min(100,Math.max(0,Number(item.discountPercent)||0))/100));
     });
   }
@@ -107,6 +123,18 @@
   }
   function bindEvents() {
     $('#addAluminumBtn').addEventListener('click',()=>openPicker('aluminum'));
+    const lenBtn = $('#toggleAluminumLenEdit');
+    const syncLen = () => {
+      lenBtn.textContent = state.aluminumLenEditEnabled ? '📏 Sửa chiều dài: Bật' : '📏 Sửa chiều dài: Tắt';
+      lenBtn.classList.toggle('btn-warning', state.aluminumLenEditEnabled);
+      lenBtn.classList.toggle('btn-secondary', !state.aluminumLenEditEnabled);
+      $('#aluminumTable').classList.toggle('len-on', state.aluminumLenEditEnabled);
+    };
+    lenBtn.addEventListener('click', () => {
+      state.aluminumLenEditEnabled = !state.aluminumLenEditEnabled; syncLen();
+      notify(state.aluminumLenEditEnabled ? 'Đã bật sửa chiều dài thanh (kg và thành tiền đổi theo).' : 'Đã ẩn cột chiều dài; chiều dài đã nhập vẫn được giữ.');
+    });
+    syncLen();
     const priceEditBtn = $('#toggleAluminumPriceEdit');
     if (priceEditBtn) {
       const syncPriceEditButton = () => {
@@ -143,8 +171,6 @@
     $('#customerSearch').addEventListener('input',renderCustomerOptions);
     $('#customerModalList').addEventListener('click',e=>{const card=e.target.closest('[data-customer-key]');if(card)chooseCustomerByKey(card.dataset.customerKey)});
     $('#newCustomerBtn').addEventListener('click',()=>chooseCustomerByKey('__new__'));
-    $('#saveDriveBtn').addEventListener('click',saveQuoteToDrive);
-    window.addEventListener('message',e=>{if(e.data&&e.data.type==='HAIHAHUNG_DRIVE_SAVE_RESULT'){if(e.data.ok)notify(`Đã lưu lên Google Drive: ${e.data.pdfName||'phiếu báo giá'}`);else notify('Không lưu được lên Drive: '+(e.data.error||'Vui lòng kiểm tra cấu hình Apps Script.'));}});
     const mobileMenuBtn=$('#mobileMenuBtn');
     const mobileNavBackdrop=$('#mobileNavBackdrop');
     if(mobileMenuBtn) mobileMenuBtn.addEventListener('click',toggleMobileMenu);
@@ -339,7 +365,7 @@
   function addCatalogItem(x) {
     if(state.mode==='aluminum') {
       const weight=Number(x.weight)||0;
-      state.aluminum.push({id:uid(),code:x.code||'',name:x.name||'Nhôm thanh',system:x.system||'',color:x.color||'',weight, spec:weight?`${formatWeight(weight)} kg/thanh`:(x.spec||''),qty:1,unit:x.unit||'Thanh',price:Number(x.price)||0});
+      state.aluminum.push({id:uid(),code:x.code||'',name:x.name||'Nhôm thanh',system:x.system||'',color:x.color||'',weight, w0:weight, len0:BAR_LEN, len:BAR_LEN, lenSeen:BAR_LEN, spec:weight?`${formatWeight(weight)} kg/thanh`:(x.spec||''),qty:1,unit:x.unit||'Thanh',price:Number(x.price)||0});
     } else {
       state.accessories.push({id:uid(),code:x.code||'',name:x.name||'Phụ kiện',system:x.system||'',group:x.group||x.system||'',qty:1,unit:x.unit||'Cái',price:Number(x.price)||0});
     }
@@ -560,30 +586,8 @@
   function saveQuote() {
     const payload=buildQuotePayload();
     if(!payload.customer.name){$('#customerName').focus();notify('Vui lòng nhập tên khách hàng trước khi lưu.');return;}
-    try { persistQuote(payload); localStorage.setItem(DRAFT_KEY,JSON.stringify(payload)); const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${payload.quote.code}.json`;a.click();URL.revokeObjectURL(a.href);notify('Đã lưu báo giá vào Lịch sử báo giá và xuất tệp JSON.'); }
+    try { persistQuote(payload); localStorage.setItem(DRAFT_KEY,JSON.stringify(payload));notify('Đã lưu báo giá vào Lịch sử báo giá.'); }
     catch(err){notify('Không thể lưu báo giá. Hãy kiểm tra dung lượng lưu trữ trình duyệt.');}
-  }
-  function saveQuoteToDrive() {
-    const payload=buildQuotePayload();
-    if(!payload.customer.name){$('#customerName').focus();notify('Vui lòng nhập tên khách hàng trước khi lưu lên Drive.');return;}
-    let endpoint=localStorage.getItem('haihahung_drive_webapp_url')||'';
-    let driveToken=localStorage.getItem('haihahung_drive_save_token')||'';
-    if(!endpoint) {
-      endpoint=prompt('Dán URL Web App Google Apps Script đã triển khai (kết thúc bằng /exec):','');
-      if(!endpoint)return;
-      endpoint=endpoint.trim();
-      if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec(?:\?.*)?$/.test(endpoint)) {notify('URL Apps Script chưa đúng. URL cần bắt đầu bằng https://script.google.com/macros/s/ và kết thúc bằng /exec.');return;}
-      localStorage.setItem('haihahung_drive_webapp_url',endpoint);
-    }
-    if(!driveToken){driveToken=prompt('Nhập mã xác thực SAVE_TOKEN đã cấu hình trong Apps Script (khuyến nghị bắt buộc):','')||'';if(!driveToken)return;localStorage.setItem('haihahung_drive_save_token',driveToken);}
-    try {
-      const frame=$('#driveSaveFrame');
-      const form=document.createElement('form');form.method='POST';form.action=endpoint;form.target=frame.name;form.style.display='none';
-      const field=document.createElement('input');field.type='hidden';field.name='payload';field.value=JSON.stringify(payload);form.appendChild(field);
-      const tokenField=document.createElement('input');tokenField.type='hidden';tokenField.name='token';tokenField.value=driveToken;form.appendChild(tokenField);
-      document.body.appendChild(form);form.submit();form.remove();
-      notify('Đã gửi báo giá lên Google Drive. Chờ xác nhận từ Apps Script…');
-    } catch(err) { notify('Không thể gửi báo giá lên Drive. Hãy kiểm tra URL Web App.'); }
   }
   function notify(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove('show'),3300)}
   init();

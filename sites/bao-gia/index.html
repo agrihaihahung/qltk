@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#165dca" />
   <title>Phiếu báo giá | Hải Hà Hưng</title>
   <link rel="stylesheet" href="../../assets/css/style.css" />
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="../../config.js"></script><script src="../../assets/js/bridge.js" data-route="bao-gia"></script></head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="../../config.js"></script><script src="../../assets/js/bridge.js" data-route="bao-gia"></script><style>#aluminumTable:not(.len-on) .len-col{display:none}</style></head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="appSidebar">
@@ -37,7 +37,7 @@
 
       <section class="page-heading">
         <div><div class="eyebrow"><span class="eyebrow-dot"></span> QUẢN LÝ BÁN HÀNG</div><h1>Tạo phiếu báo giá</h1><p class="subtitle">Lập báo giá nhôm thanh và phụ kiện nhanh chóng, chính xác.</p></div>
-        <div class="heading-actions"><button class="btn btn-secondary" id="newQuoteBtn">＋ Báo giá mới</button><button class="btn btn-secondary" id="printQuoteBtn">▤ In / PDF</button><button class="btn btn-secondary" id="exportExcelBtn" title="Tải báo giá về máy dưới dạng Excel">▦ Xuất Excel</button><button class="btn btn-secondary" id="saveDriveBtn" title="Lưu PDF và dữ liệu báo giá vào Google Drive">☁ Lưu vào Drive</button><button class="btn btn-primary" id="saveQuoteBtn"><span>▣</span> Lưu báo giá</button></div>
+        <div class="heading-actions"><button class="btn btn-secondary" id="newQuoteBtn">＋ Báo giá mới</button><button class="btn btn-secondary" id="printQuoteBtn">▤ In / PDF</button><button class="btn btn-secondary" id="exportExcelBtn" title="Tải báo giá về máy dưới dạng Excel">▦ Xuất Excel</button><button class="btn btn-primary" id="saveQuoteBtn"><span>▣</span> Lưu báo giá</button></div>
       </section>
 
       <section class="stats-grid" aria-label="Thông tin báo giá">
@@ -64,8 +64,8 @@
       </section>
 
       <section class="panel products-panel">
-        <div class="panel-heading products-heading"><div class="panel-title-wrap"><div class="section-icon blue-bg">▤</div><div><h2>Chi tiết nhôm thanh</h2><p>Chọn mã hàng, màu sắc, quy cách và đơn giá</p></div></div><div class="heading-tools"><div class="search-box"><span>⌕</span><input id="productSearch" placeholder="Lọc dòng đã chọn theo mã, tên, hệ..." aria-label="Lọc dòng báo giá" /></div><button class="btn btn-secondary btn-small" id="toggleAluminumPriceEdit" type="button" aria-pressed="false" title="Bật khi cần sửa đơn giá nhôm">🔒 Sửa đơn giá: Tắt</button><button class="btn btn-primary btn-small" id="addAluminumBtn">＋ Thêm nhôm</button></div></div>
-        <div class="table-wrap"><table class="data-table" id="aluminumTable"><thead><tr><th class="col-no">#</th><th class="col-product">MÃ HÀNG / TÊN SẢN PHẨM</th><th>MÀU SẮC</th><th>QUY CÁCH</th><th class="align-right">SỐ LƯỢNG</th><th>ĐVT</th><th class="align-right">ĐƠN GIÁ (₫)</th><th class="align-right">THÀNH TIỀN (₫)</th><th></th></tr></thead><tbody id="aluminumRows"></tbody></table></div>
+        <div class="panel-heading products-heading"><div class="panel-title-wrap"><div class="section-icon blue-bg">▤</div><div><h2>Chi tiết nhôm thanh</h2><p>Chọn mã hàng, màu sắc, quy cách và đơn giá</p></div></div><div class="heading-tools"><div class="search-box"><span>⌕</span><input id="productSearch" placeholder="Lọc dòng đã chọn theo mã, tên, hệ..." aria-label="Lọc dòng báo giá" /></div><button class="btn btn-secondary btn-small" id="toggleAluminumPriceEdit" type="button" aria-pressed="false" title="Bật khi cần sửa đơn giá nhôm">🔒 Sửa đơn giá: Tắt</button><button class="btn btn-secondary btn-small" id="toggleAluminumLenEdit" type="button" title="Bật khi cần đổi chiều dài thanh nhôm (trọng lượng và giá trị đổi theo)">📏 Sửa chiều dài: Tắt</button><button class="btn btn-primary btn-small" id="addAluminumBtn">＋ Thêm nhôm</button></div></div>
+        <div class="table-wrap"><table class="data-table" id="aluminumTable"><thead><tr><th class="col-no">#</th><th class="col-product">MÃ HÀNG / TÊN SẢN PHẨM</th><th>MÀU SẮC</th><th>QUY CÁCH</th><th class="len-col align-right">DÀI (m)</th><th class="align-right">SỐ LƯỢNG</th><th>ĐVT</th><th class="align-right">ĐƠN GIÁ (₫)</th><th class="align-right">THÀNH TIỀN (₫)</th><th></th></tr></thead><tbody id="aluminumRows"></tbody></table></div>
         <div class="table-footer"><div class="data-hint"><span class="hint-icon">i</span> Đơn giá có thể chỉnh sửa trực tiếp. Thành tiền tự động cập nhật.</div><button class="text-button" id="clearAluminumBtn">Xóa tất cả dòng</button></div>
       </section>
 
@@ -90,7 +90,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="modal-backdrop hidden" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><div><h2 id="modalTitle">Chọn sản phẩm</h2><p id="modalSubtitle">Tìm theo mã hàng, tên hàng hoặc hệ nhôm; chọn sản phẩm để tự điền thông tin.</p></div><button class="icon-button close-modal" id="closeModal" aria-label="Đóng">×</button></div><div class="modal-filters"><label class="field"><span id="modalSystemLabel">Lọc theo hệ nhôm</span><select id="modalSystemFilter"><option value="">Tất cả hệ nhôm</option></select></label><label class="modal-search"><span>⌕</span><input id="modalSearch" placeholder="Tìm mã hàng, tên hàng..." /></label></div><div class="multi-select-bar"><label class="multi-select-toggle"><input type="checkbox" id="multiSelectMode" /> <span>Chọn nhiều mã</span></label><span class="multi-select-hint" id="multiSelectHint">Bật để chọn nhiều sản phẩm cùng lúc.</span></div><div class="modal-list" id="modalList"></div><div class="modal-foot"><span id="catalogStatus">Có thể nhập sản phẩm thủ công nếu chưa có danh mục.</span><div class="modal-foot-actions"><button class="btn btn-primary hidden" id="addSelectedBtn" type="button">Thêm mã đã chọn (0)</button><button class="btn btn-secondary" id="manualProductBtn">＋ Nhập thủ công</button></div></div></div></div>
   <div class="modal-backdrop hidden" id="customerModal" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle"><div class="modal customer-modal"><div class="modal-head"><div><h2 id="customerModalTitle">Chọn khách hàng</h2><p>Tìm theo tên khách hàng, mã khách hàng, số điện thoại hoặc địa chỉ.</p></div><button class="icon-button" id="closeCustomerModal" aria-label="Đóng">×</button></div><label class="modal-search customer-search"><span>⌕</span><input id="customerSearch" type="search" placeholder="Tìm khách hàng, số điện thoại..." /></label><div class="modal-list customer-modal-list" id="customerModalList"></div><div class="modal-foot"><span id="customerModalStatus">Đang tải danh sách khách hàng…</span><div class="modal-foot-actions"><button class="btn btn-secondary" id="newCustomerBtn" type="button">＋ Nhập khách hàng mới</button></div></div></div></div>
-  <iframe id="driveSaveFrame" name="driveSaveFrame" title="Kết quả lưu Google Drive" class="visually-hidden"></iframe>
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/stock-link.js"></script>
 </body>

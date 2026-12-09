@@ -12,10 +12,11 @@ table.g td.n{width:34px;text-align:center;color:#99a3b5;font-size:12px;backgroun
 @media print{.noprint{display:none}body{padding:0}}
 </style></head><body>
 <h1>Phân lập, tối ưu đoạn</h1>
-<div class="mut noprint">Dán thẳng từ Excel / Google Sheets (4 cột: mã nhôm, mô tả, kích thước, số lượng) vào ô đầu tiên, bảng tự điền. Dòng tiêu đề được tự bỏ qua.</div>
+<div class="mut noprint">Dán thẳng từ Excel / Google Sheets (4 cột: mã nhôm, mô tả, kích thước, số lượng) vào ô đầu tiên, bảng tự điền. Dòng tiêu đề được tự bỏ qua. "Còn lại tối thiểu" để trống thì tối ưu hết mức; nhập số thì mỗi cây luôn chừa lại ít nhất số mm đó.</div>
 <div class="card noprint">
  <div class="row"><label>Chiều dài cây (mm) <input id="stock" type="number" value="5900"></label>
- <label>Hao mỗi mạch cắt (mm) <input id="kerf" type="number" value="0"></label><span class="sp"></span>
+ <label>Hao mỗi mạch cắt (mm) <input id="kerf" type="number" value="0"></label>
+ <label title="Mỗi cây luôn chừa lại ít nhất bấy nhiêu mm (đầu mẩu, dự phòng). Để trống = cắt hết mức tối ưu.">Còn lại tối thiểu (mm) <input id="minleft" type="number" min="0" placeholder="trống"></label><span class="sp"></span>
  <button id="clr" class="x">Xóa hết</button></div>
  <div class="tw"><table class="g"><thead><tr><th></th><th>Mã nhôm</th><th>Mô tả</th><th>Kích thước (mm)</th><th>Số lượng</th></tr></thead><tbody id="gb"></tbody></table></div>
  <div class="row"><button id="calc" class="p">Tính tối ưu</button><button id="copy">Sao chép kết quả</button><button id="prn">In</button><span id="msg" class="mut"></span></div>
@@ -58,8 +59,8 @@ function pack(items,cap,kerf,best){
 }
 let last=[];
 function calc(){
-  const cap=num($('stock').value),kerf=num($('kerf').value)||0;
-  if(!(cap>0)){$('msg').textContent='Nhập chiều dài cây.';return}
+  const full=num($('stock').value),kerf=num($('kerf').value)||0,minL=Math.max(0,num($('minleft').value)||0),cap=full-minL; // cây dùng được = chiều dài cây − phần chừa lại
+  if(!(full>0)||!(cap>0)){$('msg').textContent='Nhập chiều dài cây (lớn hơn phần còn lại tối thiểu).';return}
   const groups={},order=[],bad=[];
   rows.forEach((r,i)=>{
     if(!String(r[0]).trim()&&!String(r[2]).trim())return;
@@ -74,19 +75,19 @@ function calc(){
     const items=groups[ma].sort((a,b)=>b-a);
     const a=pack(items,cap,kerf,false),b=pack(items,cap,kerf,true);
     const bars=b.length<a.length?b:a,used=items.reduce((s,x)=>s+x,0);
-    const waste=bars.length*cap-used;
-    last.push({ma,bars,cap,used,waste});
+    const waste=bars.length*full-used;
+    last.push({ma,bars,cap:full,used,waste,minL});
     html+=`<div class="res" style="background:${COLORS[gi%COLORS.length]}"><h3>Mã nhôm: ${ma}</h3><table><tr><th>Cây số</th><th>Các đoạn cắt</th><th class="r">Dư (mm)</th></tr>`+
-      bars.map((x,i)=>`<tr><td>${i+1}</td><td>${x.cuts.join(', ')}</td><td class="r">${Math.round(x.left)}</td></tr>`).join('')+
-      `<tr class="sum"><td>Tổng số cây:</td><td>${bars.length} cây × ${cap} · ${items.length} đoạn</td><td class="r">Hao ${(waste/(bars.length*cap)*100).toFixed(1)}%</td></tr></table></div>`;
+      bars.map((x,i)=>`<tr><td>${i+1}</td><td>${x.cuts.join(', ')}</td><td class="r">${Math.round(x.left+minL)}</td></tr>`).join('')+
+      `<tr class="sum"><td>Tổng số cây:</td><td>${bars.length} cây × ${full} · ${items.length} đoạn</td><td class="r">Hao ${(waste/(bars.length*full)*100).toFixed(1)}%</td></tr></table></div>`;
   });
   $('out').innerHTML=html||'<div class="mut">Chưa có dữ liệu hợp lệ.</div>';
-  $('msg').innerHTML=bad.length?`<span class="warn">Bỏ qua dòng ${bad.join(', ')} (thiếu số liệu hoặc dài hơn cây).</span>`:'Đã tính xong.';
+  $('msg').innerHTML=bad.length?`<span class="warn">Bỏ qua dòng ${bad.join(', ')} (thiếu số liệu hoặc dài hơn phần dùng được của cây).</span>`:'Đã tính xong.';
 }
 $('calc').onclick=calc;$('prn').onclick=()=>window.print();
 $('copy').onclick=async()=>{
   if(!last.length)calc();
-  const t=last.map(g=>[`Mã nhôm: ${g.ma}`,'Cây số\tCác đoạn cắt\tDư (mm)',...g.bars.map((x,i)=>`${i+1}\t${x.cuts.join(', ')}\t${Math.round(x.left)}`),`Tổng số cây:\t${g.bars.length}`,''].join('\n')).join('\n');
+  const t=last.map(g=>[`Mã nhôm: ${g.ma}`,'Cây số\tCác đoạn cắt\tDư (mm)',...g.bars.map((x,i)=>`${i+1}\t${x.cuts.join(', ')}\t${Math.round(x.left+g.minL)}`),`Tổng số cây:\t${g.bars.length}`,''].join('\n')).join('\n');
   try{await navigator.clipboard.writeText(t);$('msg').textContent='Đã sao chép, dán vào Excel được.'}catch(e){$('msg').textContent='Trình duyệt chặn sao chép.'}
 };
 render();
